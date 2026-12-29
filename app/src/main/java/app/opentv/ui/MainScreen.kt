@@ -244,10 +244,16 @@ fun MainScreen(
     }
     val currentTab = remember { FocusRequester() }
 
+    val sections = remember(visibleTabs) { startSections(visibleTabs) }
+    var choosing by rememberSaveable { mutableStateOf(true) }
+    val hasMenu = hasSources && sections.isNotEmpty()
+    val atMenu = hasMenu && choosing
+
     if (added != null) {
         val live: ChannelsViewModel = viewModel()
         val vod: VodViewModel = viewModel()
         LaunchedEffect(added) {
+            choosing = true
             if (!added.films && Tab.LIVE in visibleTabs) {
                 live.selectSource(added.sourceId)
                 tab = Tab.LIVE
@@ -255,7 +261,7 @@ fun MainScreen(
                 vod.selectVodSource(added.sourceId)
                 tab = Tab.MOVIES
                 // Live TV takes the remote's highlight itself. Here it would go to the first tab.
-                if (isTelevision) {
+                if (isTelevision && !hasMenu) {
                     withFrameNanos { }
                     runCatching { currentTab.requestFocus() }
                 }
@@ -270,12 +276,12 @@ fun MainScreen(
         if (tab !in visibleTabs) tab = visibleTabs.first()
     }
 
-    // Back from a non-home tab returns to the home tab rather than dropping out of the app.
-    BackHandler(enabled = isCurrentDestination && tab != homeTab) { tab = homeTab }
+    // Child handlers close their own panels first. Back from a section returns to the chooser.
+    val atRoot = if (hasMenu) atMenu else tab == homeTab
+    BackHandler(enabled = isCurrentDestination && !atRoot) {
+        if (hasMenu) choosing = true else tab = homeTab
+    }
 
-    // On the home tab, Back would otherwise drop straight out to the TV launcher — one stray press
-    // and you've closed the app. Ask first. (A dialog or panel open in a child screen swallows Back
-    // before this, so this only fires at the true root.)
     var showExit by remember { mutableStateOf(false) }
     val askBeforeLeaving by graph.settings.askBeforeLeaving.collectAsState()
     fun leave() {
@@ -285,7 +291,7 @@ fun MainScreen(
         graph.radio.stop()
         context.findActivity()?.finishAffinity()
     }
-    BackHandler(enabled = isCurrentDestination && tab == homeTab) { if (askBeforeLeaving) showExit = true else leave() }
+    BackHandler(enabled = isCurrentDestination && atRoot) { if (askBeforeLeaving) showExit = true else leave() }
     if (showExit) {
         AlertDialog(
             onDismissRequest = { showExit = false },
@@ -361,6 +367,18 @@ fun MainScreen(
         }
         if (event.type == KeyEventType.KeyUp) onOpenVoiceSearch()
         true
+    }
+
+    if (atMenu) {
+        Column(Modifier.fillMaxSize().then(searchKeys).windowInsetsPadding(WindowInsets.safeDrawing)) {
+            CompactTopBar("OpenTV", activeProfileName, onOpenSearch, onOpenProfiles, onOpenSettings)
+            StatusBar()
+            SectionMenu(sections, tab, isTelevision && isCurrentDestination) {
+                tab = it
+                choosing = false
+            }
+        }
+        return
     }
 
     if (isCompactWidth()) {
@@ -731,5 +749,50 @@ private fun RailItem(
                 overflow = TextOverflow.Ellipsis,
             )
         }
+    }
+}
+
+internal fun startSections(tabs: List<Tab>) =
+    tabs.filter { it == Tab.LIVE || it == Tab.MOVIES || it == Tab.SHOWS }
+
+@Composable
+internal fun SectionMenu(sections: List<Tab>, last: Tab, takeFocus: Boolean, select: (Tab) -> Unit) {
+    val initial = last.takeIf { it in sections } ?: sections.first()
+    val requester = remember { FocusRequester() }
+    val compact = isCompactWidth()
+    val tile: @Composable (Tab, Modifier) -> Unit = { section, modifier ->
+        var focused by remember(section) { mutableStateOf(false) }
+        val colors = MaterialTheme.colorScheme
+        val ink = if (focused) colors.onPrimary else colors.onSurface
+        Column(
+            modifier
+                .then(if (section == initial) Modifier.focusRequester(requester) else Modifier)
+                .onFocusChanged { focused = it.isFocused }
+                .clip(RoundedCornerShape(20.dp))
+                .background(if (focused) colors.primary else colors.surfaceVariant)
+                .clickable { select(section) }
+                .padding(12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+        ) {
+            Icon(section.icon, null, Modifier.size(if (compact) 36.dp else 56.dp), tint = ink)
+            Spacer(Modifier.height(12.dp))
+            Text(stringResource(section.labelRes), color = ink, style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        }
+    }
+    if (compact) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterVertically)) {
+            sections.forEach { tile(it, Modifier.fillMaxWidth().height(136.dp)) }
+        }
+    } else {
+        Row(Modifier.fillMaxSize().padding(horizontal = 32.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(18.dp), verticalAlignment = Alignment.CenterVertically) {
+            sections.forEach { tile(it, Modifier.weight(1f).height(200.dp)) }
+        }
+    }
+    LaunchedEffect(takeFocus, initial) {
+        if (takeFocus) requester.requestFocus()
     }
 }
