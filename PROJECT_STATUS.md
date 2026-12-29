@@ -14,4 +14,12 @@ Base 4a56116 (0.17.5). Auditoria estrutural do código, histórico, dependência
 
 Na sessão Cloud, JDK 17 em /tmp/jdk, SDK 36 e Build Tools 35.0.0 em /tmp/sdk. Cache, proxy e certificados configurados temporariamente em /tmp/envtv. Esses caminhos são descartáveis. Em outra máquina, siga o README. A imagem inicial tinha apenas o runtime Java 21. O SDK indicou ausência de Platform-Tools, necessários para adb.
 
-O Gradle chegou à geração de código Kotlin com o comando `./gradlew --no-configuration-cache --max-workers=4 :app:testGithubDebugUnitTest`. A validação completa segue em andamento.
+## Menu e importação
+
+O APK GithubDebug com menu foi testado pelo usuário. Antes da alteração do XMLTV, a suíte GithubDebug completou 2.288 casos, com 2.284 aprovados e quatro ignorados. A importação e a nova sincronização de um catálogo anônimo grande mantiveram os totais no banco local. A lista e o relatório de volume não fazem parte do repositório.
+
+## Guia da playlist
+
+O teste de regressão em servidor local reproduziu HTTP 404 em /panel/get.php/xmltv.php. O arquivo de programação fica no mesmo diretório da playlist em servidores compatíveis. Os arquivos públicos BR1 e BR2 do epgshare01 responderam com gzip e XMLTV válido durante a verificação. A resposta do provedor privado precisa ser conferida no aparelho.
+
+Após a correção do guia, assembleGithubDebug passou e os testes selecionados de guias, EPG, Xtream, login, menu e M3U tiveram 358 aprovações, 0 ignorados e nenhuma falha. A assinatura de depuração é a mesma da versão anterior.

@@ -2,6 +2,11 @@
 
 ## Não publicado — claudiof18
 
+- Corrigido o caminho do XMLTV em playlists get.php com autenticação. Adicionados os guias brasileiros BR1 e BR2, desligados por padrão.
+- Menu inicial adaptado a controle remoto e toque para TV ao vivo, Filmes e Séries.
+- Separação local de listas M3U mistas com reconhecimento de filmes, séries, temporadas e episódios.
+- Utilitário offline para compartilhar formatos de lista com endereços fictícios.
+
 - O guia escolhe o foco em uma passagem, sem criar duas listas intermediárias.
 - O botão de copiar do site recupera o texto original após cliques repetidos.
 - Adicionados testes de navegação e de navegador, instruções de continuidade e correção da API exigida para compilar. Normalizadas as quebras de linha do gradlew.bat no índice Git.

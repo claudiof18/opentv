@@ -1,8 +1,9 @@
 # Pendências priorizadas
 
 - [x] P0 — Confirmar acesso de escrita, enviar codex/auditoria e conferir o SHA remoto. Manter main intacta.
-- [ ] P0 — Obter resultado completo de testGithubDebugUnitTest e montar assembleGithubDebug. Ver bloqueios em PROJECT_STATUS.md.
-- [ ] P1 — Conferir DatabaseMigrationTest e BackupRoundTripTest com dados de teste isolados. Validar as demais variantes de .github/workflows/tests.yml.
+- [x] P0 — Obter resultado completo de testGithubDebugUnitTest e montar assembleGithubDebug.
+- [ ] P0 — Confirmar a resposta do XMLTV no aparelho com a conta do provedor, sem enviar o endereço privado.
+- [ ] P1 — Validar as demais variantes de .github/workflows/tests.yml.
 - [ ] P1 — Em TV e celular, validar entrada e saída do guia, Page Up/Down, favoritos, reprodução, gravação e retorno do Multiview. Registrar aparelho, versão, tempos e falhas sem dados de acesso.
 - [ ] P1 — Revisar exposição de URLs nos diagnósticos e preferir HTTPS quando o provedor permitir.
 - [ ] P2 — Validar otimizações de recursos em Fire TV antes de atualizar o AGP. Revisar distribuição e links do fork antes de publicar.

@@ -116,7 +116,7 @@ class BuiltInFeedsTest {
     @Test
     fun `every built-in points at a file the server actually has`() = runBlocking<Unit> {
         // The names the host serves, from its own index.
-        val served = setOf("UK1", "US2", "CA2", "AU1")
+        val served = setOf("UK1", "US2", "CA2", "AU1", "BR1", "BR2")
         val epgshare = EpgRepository.BUILT_IN_FEEDS.filter { it.second.contains("epg_ripper_") }
         assertThat(epgshare).isNotEmpty()
 

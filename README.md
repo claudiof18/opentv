@@ -8,6 +8,12 @@ Ao abrir, adicione uma fonte autorizada (lista M3U ou credenciais Xtream) e agua
 
 [Contexto](PROJECT_CONTEXT.md) · [Situação](PROJECT_STATUS.md) · [Plano](PRODUCT_ROADMAP.md) · [Tarefas](TODO.md) · [Instruções](AGENTS.md) · [Alterações](CHANGELOG.md)
 
+### Menu inicial e listas M3U
+
+Depois de cadastrar a fonte, escolha **TV ao vivo**, **Filmes** ou **Séries**. Use as setas e OK na TV ou toque no celular. Voltar na raiz de uma seção reabre o menu. As seções desativadas permanecem ocultas. A retomada automática do último canal, se ativada, continua funcionando.
+
+Para uma lista já cadastrada, atualize a fonte nas configurações. O nome do grupo sozinho não identifica um vídeo sob demanda. Os caminhos do endereço, o tipo de arquivo e a numeração de episódios ajudam a separar o conteúdo. Entradas incertas continuam na TV. Para relatar um formato, abra [o gerador local](tools/amostra-m3u.html) offline e revise a saída antes de compartilhar. Nunca cole a URL privada em uma issue.
+
 **A free, open-source IPTV player for Android TV, Fire TV, phones and tablets** — now on Google Play, with a companion app for Apple TV, iPhone, iPad and Mac.
 
 No account. No subscription. No server of ours between you and your provider.
@@ -226,3 +232,19 @@ of work the community did for free.
 OpenTV is a media player, comparable to VLC. It ships with no channels, no playlists, and no
 links to any. What you point it at, and whether you are entitled to, is between you and your
 provider.
+
+### Guia de TV e erro HTTP 404
+
+Em listas M3U do tipo get.php com usuário e senha na consulta, o OpenTV procura xmltv.php na mesma pasta do servidor. Um guia informado no cadastro ou no cabeçalho da lista tem prioridade. A atualização do app não exige cadastrar a lista novamente.
+
+Abra **Configurações → Guia de TV** e selecione **Atualizar** ao lado do provedor. Confira a quantidade de programas e canais. Se o servidor ainda responder 404, confira se existe um endereço XMLTV específico para sua conta. Para canais brasileiros, os guias opcionais Brasil BR1 e BR2 permitem associação por nome. A cobertura varia. Ative apenas os que desejar. Os guias públicos não recebem os parâmetros de acesso da lista.
+
+### Testar o APK no computador
+
+1. Instale o [Android Studio](https://developer.android.com/studio). Na tela inicial abra **More Actions → Virtual Device Manager**. Com projeto aberto, use **Tools → Device Manager**.
+2. Crie um dispositivo virtual da categoria **TV** com imagem de Android TV ou Google TV. A API 34 é uma opção. Escolha a arquitetura recomendada para o computador e dê preferência a 2 GB de RAM ou mais para listas grandes. Para testar toque, crie também um perfil de celular.
+3. Inicie o dispositivo. Arraste o arquivo APK para a janela do emulador e abra OpenTV nos aplicativos. A versão debug usa app.opentv.debug. Não é preciso desinstalar a versão oficial. Se o arraste falhar, a alternativa com Platform-Tools é `adb install -r OpenTV-Menu-debug.apk`.
+4. Cadastre uma fonte autorizada no próprio emulador. O endereço original pode conter credenciais. Não inclua a URL em capturas, mensagens ou relatórios. Uma lista anônima example.invalid testa classificação sem reprodução.
+5. Confira TV ao vivo, Filmes e Séries com setas e Enter. Volte pela tecla Esc ou pelo botão Voltar do emulador. Atualize a fonte, confira se o número de itens permanece estável e abra uma série com várias temporadas. Em fonte real, confira som, imagem e retomada. Teste também após fechar e reabrir o aplicativo.
+
+O emulador precisa de virtualização e aceleração compatíveis. Consulte a [documentação de dispositivos virtuais](https://developer.android.com/studio/run/managing-avds) e as [instruções de instalação do APK](https://developer.android.com/studio/run/emulator-install-add-files).

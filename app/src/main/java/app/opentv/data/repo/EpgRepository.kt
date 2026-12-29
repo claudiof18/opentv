@@ -444,7 +444,10 @@ class EpgRepository(
     private suspend fun syncFeed(feed: EpgFeed, nowUtcMillis: Long, onProgress: (Progress) -> Unit): FeedResult {
         val provider = if (feed.url == null) feed.providerSourceId?.let { sourceDao.byId(it) } else null
         if (provider?.kind?.isMediaServer == true) return syncServerFeed(feed, provider, nowUtcMillis, onProgress)
-        val windows = if (provider?.kind == SourceKind.HDHOMERUN) listOf(GuideWindow(null, null)) else guideWindows(feed)
+        val windows = when (provider?.kind) {
+            SourceKind.HDHOMERUN, SourceKind.M3U -> listOf(GuideWindow(null, null))
+            else -> guideWindows(feed)
+        }
         // Every row this refresh writes carries the next stamp, so once it lands the rows it
         // replaced can be told apart from the rows it wrote.
         val stamp = programmeDao.latestStamp(feed.id) + 1
@@ -913,6 +916,10 @@ class EpgRepository(
                 "https://epgshare01.online/epgshare01/epg_ripper_US2.xml.gz",
             "Canada — epgshare01" to
                 "https://epgshare01.online/epgshare01/epg_ripper_CA2.xml.gz",
+            "Brasil — epgshare01 (BR1)" to
+                "https://epgshare01.online/epgshare01/epg_ripper_BR1.xml.gz",
+            "Brasil — epgshare01 (BR2)" to
+                "https://epgshare01.online/epgshare01/epg_ripper_BR2.xml.gz",
             "Australia — epgshare01" to
                 "https://epgshare01.online/epgshare01/epg_ripper_AU1.xml.gz",
         )

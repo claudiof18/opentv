@@ -15,3 +15,9 @@ Player GPL de IPTV para Android TV, Fire TV, celulares e tablets. O usuário for
 ## Riscos observados
 
 O manifesto desativa o backup automático e aceita HTTP para provedores legados. Tráfego sem TLS pode expor credenciais. Priorizar HTTPS onde disponível e conferir a ocultação de dados nos diagnósticos. Em TVs de poucos recursos, medir navegação com guias grandes e sessões de vídeo simultâneas. A opção android.enableResourceOptimizations=false está obsoleta e requer validação em Fire TV antes da troca de AGP.
+
+## Decisão de produto sobre listas mistas
+
+O proprietário usa M3U. Antes, MainScreen abria a primeira aba e CatalogRepository.storePlaylist registrava todos os grupos como LIVE. A escolha inicial em MainScreen reutiliza os rótulos traduzidos e as abas. O importador MixedPlaylist separa entradas antes da normalização de canais. Caminhos /live/, rádio, replay e itens protegidos mantêm prioridade. Os marcadores S01E02 e 1x02 têm precedência sobre /movie/. Séries ficam agrupadas pelo nome base dentro do grupo e da fonte. O mesmo título em grupos diferentes pode representar versões diferentes.
+
+A classificação faz parte da leitura da playlist. SourceKind.hasVod continua indicando uma API de catálogo separada. Nunca chamar a API Xtream para obter episódios de M3U. O cadastro de uma fonte existente requer atualização para classificar as entradas. Não compartilhar arquivos, logs com endereços, credenciais ou bancos pessoais. O utilitário local tools/amostra-m3u.html emite somente formatos genéricos. Ele não permite testar a transmissão.

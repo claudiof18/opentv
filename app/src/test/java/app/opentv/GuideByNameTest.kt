@@ -103,6 +103,35 @@ class GuideByNameTest {
         db.channels().allForMatching().associate { it.name to epg.nowNext(it.epgCandidates, now).first?.title }
 
     @Test
+    fun playlistGuideUsesSiblingScriptAndOnlyThePlaylistLogin() = runBlocking<Unit> {
+        val path = "/panel/get.php"
+        pages[path] = "#EXTM3U\n#EXTINF:-1 tvg-id=\"news\",News\n${server.url}/live/1"
+        pages["/panel/xmltv.php"] = guide("news" to "News")
+        val source = Source(
+            name = "Playlist", kind = SourceKind.M3U,
+            url = "${server.url}$path?username=a%2Bb&password=p%26ss%3D42&type=m3u_plus&output=ts",
+        )
+        val id = db.sources().insert(source)
+        app.repository.syncLive(source.copy(id = id), now)
+        epg.syncAll(now, force = true)
+        assertThat(server.requests.map { it.path }).containsExactly(path, "/panel/xmltv.php").inOrder()
+        assertThat(server.requests.last().query).containsExactly("username", "a+b", "password", "p&ss=42")
+        assertThat(onNow()).containsExactly("News", "On news")
+    }
+
+    @Test
+    fun explicitGuideTakesPriorityAndDoesNotReceivePlaylistCredentials() = runBlocking<Unit> {
+        pages["/guide.xml"] = guide("news" to "News")
+        db.sources().insert(
+            Source(name = "List", kind = SourceKind.M3U, url = "${server.url}/get.php?username=a&password=b",
+                epgUrl = "${server.url}/guide.xml?format=xml"),
+        )
+        epg.syncAll(now, force = true)
+        assertThat(server.requests.single().path).isEqualTo("/guide.xml")
+        assertThat(server.requests.single().query).containsExactly("format", "xml")
+    }
+
+    @Test
     fun `a channel the guide has in two qualities has a guide in both`() = runBlocking<Unit> {
         tvheadendWith("Harbour One", "Harbour One HD", "Quay News HD", "Lighthouse", mode = PlaylistMode.ORIGINAL)
         addOwnGuide(

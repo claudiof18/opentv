@@ -13,6 +13,7 @@ import app.opentv.data.model.Episode
 import app.opentv.data.model.Movie
 import app.opentv.data.model.Series
 import app.opentv.data.model.Source
+import app.opentv.data.model.SourceKind
 import app.opentv.data.model.StreamKind
 import app.opentv.data.parser.RadioMarks
 import kotlinx.coroutines.Dispatchers
@@ -344,6 +345,7 @@ class XtreamApi(
         address: String? = null,
     ): GuideDownload {
         val url = (address ?: GuideAddresses.split(source.epgUrl).firstOrNull())?.toHttpUrlOrNull()
+            ?: playlistGuide(source)
             ?: xmltvUrl(source, prevDays, nextDays)
         return GuideDownload(http, request(source, url))
     }
@@ -420,6 +422,25 @@ class XtreamApi(
             if (!java.util.TimeZone.getAvailableIDs().contains(name)) return java.util.TimeZone.getDefault()
             return java.util.TimeZone.getTimeZone(name)
         }
+    }
+
+    /**
+     * A get.php playlist is a file, not the panel root. Keep its origin and any proxy prefix.
+     * Only the sibling script receives the login, never an explicitly supplied guide.
+     */
+    private fun playlistGuide(source: Source): HttpUrl? {
+        if (source.kind != SourceKind.M3U) return null
+        val list = source.url.toHttpUrlOrNull() ?: return null
+        if (!list.pathSegments.last().equals("get.php", ignoreCase = true)) return null
+        val username = list.queryParameter("username") ?: return null
+        val password = list.queryParameter("password") ?: return null
+        return list.newBuilder()
+            .setPathSegment(list.pathSize - 1, "xmltv.php")
+            .fragment(null)
+            .query(null)
+            .addQueryParameter("username", username)
+            .addQueryParameter("password", password)
+            .build()
     }
 
     private fun xmltvUrl(source: Source, prevDays: Int?, nextDays: Int?): HttpUrl =
