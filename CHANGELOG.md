@@ -1,5 +1,11 @@
 # Changelog
 
+## Não publicado — claudiof18
+
+- O guia escolhe o foco em uma passagem, sem criar duas listas intermediárias.
+- O botão de copiar do site recupera o texto original após cliques repetidos.
+- Adicionados testes de navegação e de navegador, instruções de continuidade e correção da API exigida para compilar. Normalizadas as quebras de linha do gradlew.bat no índice Git.
+
 ## 0.17.5
 
 ### Fixed

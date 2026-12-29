@@ -1,5 +1,13 @@
 # OpenTV
 
+## Desenvolvimento em português
+
+Este repositório é a cópia de trabalho de claudiof18. Os links públicos de lojas, doações e lançamentos abaixo pertencem ao projeto original. Para testar as mudanças desta cópia, use a seção [Build it yourself](#build-it-yourself) na branch desejada. Configure ANDROID_HOME com o diretório do SDK e use o JDK 17 completo. Instale o APK de depuração com um dispositivo autorizado via `./gradlew :app:installGithubDebug`.
+
+Ao abrir, adicione uma fonte autorizada (lista M3U ou credenciais Xtream) e aguarde a atualização. Abra TV ao vivo e selecione um canal. Para ver a programação, configure XMLTV se a fonte não fornecer o guia. O aplicativo não inclui canais.
+
+[Contexto](PROJECT_CONTEXT.md) · [Situação](PROJECT_STATUS.md) · [Plano](PRODUCT_ROADMAP.md) · [Tarefas](TODO.md) · [Instruções](AGENTS.md) · [Alterações](CHANGELOG.md)
+
 **A free, open-source IPTV player for Android TV, Fire TV, phones and tablets** — now on Google Play, with a companion app for Apple TV, iPhone, iPad and Mac.
 
 No account. No subscription. No server of ours between you and your provider.
@@ -49,7 +57,7 @@ OpenTV has no marketing budget. A few minutes of your time makes a real differen
   TestFlight app, open the link on your device, and add your own provider. Report what you find
   [here](https://github.com/opentvproject/opentv/issues/new/choose) or with TestFlight's
   "Send Beta Feedback".
-- **Test the new version and report what breaks.** Try 0.15 on your TV box or phone and
+- **Test the new version and report what breaks.** Try the latest release on your TV box or phone and
   [open an issue](https://github.com/opentvproject/opentv/issues/new/choose) with your device and
   what happened. Every bug fixed in 0.15 came from a report like that.
 - **Join the community** on Reddit at **[r/OpenTVProject](https://www.reddit.com/r/OpenTVProject/)**
@@ -157,12 +165,12 @@ first build running.
 ## Build it yourself
 
 ```bash
-git clone https://github.com/opentvproject/opentv.git
+git clone https://github.com/claudiof18/opentv.git
 cd opentv
-./gradlew assembleDebug
+./gradlew :app:assembleGithubDebug
 ```
 
-You need JDK 17+ and the Android SDK (API 35). Android Studio will fetch it for you. The debug
+You need JDK 17+ and the Android SDK (API 36). Android Studio will fetch it for you. The debug
 APK lands in `app/build/outputs/apk/github/debug/`. (`./gradlew assemblePlayDebug` builds the Google Play variant.)
 
 Run the tests:
