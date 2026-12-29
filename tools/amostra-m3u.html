@@ -1,0 +1,43 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amostra privada de M3U</title>
+<style>body{background:#0d1422;color:#eef4ff;font:17px/1.55 system-ui;max-width:690px;margin:6vh auto;padding:20px}h1{line-height:1.15}small{color:#89dcd0}input,textarea{display:block;width:100%;box-sizing:border-box;padding:16px;background:#172338;color:white;border:1px solid #496280;border-radius:10px;margin:14px 0}textarea{height:38vh}strong{color:#ffc785}</style>
+<small>OpenTV · Utilitário local</small><h1>Amostra privada de M3U</h1>
+<p>Desconecte a internet e selecione um arquivo local. O processamento ocorre neste navegador. A ferramenta gera exemplos com palavras de uma lista fixa e endereços inválidos. Não guarda o arquivo.</p>
+<label>Arquivo M3U ou M3U8<input type="file" id="file" accept=".m3u,.m3u8,.txt"></label>
+<p id="status" role="status"></p>
+<label><strong>Revise e compartilhe apenas o texto abaixo.</strong> Os tipos de conteúdo e formatos podem revelar preferências. Os nomes e números são de exemplo.<textarea id="result" readonly spellcheck="false"></textarea></label>
+<script>
+const file=document.querySelector('#file'), result=document.querySelector('#result'), statusLine=document.querySelector('#status');
+file.onchange=async()=>{
+ result.value=''; statusLine.textContent='';
+ const f=file.files[0]; if(!f)return;
+ file.disabled=true;
+ try{
+ const samples=new Set();
+ let item=null, rest='';
+ function line(s){
+ s=s.trim();
+ if(/^#EXTINF:/i.test(s)){
+ const group=s.match(/group-title="([^"]*)"/i)?.[1]||'';
+ const title=s.slice(s.lastIndexOf(',')+1);
+ const label=/s[eé]ries?/i.test(group)?'Séries':/filmes?|movies?/i.test(group)?'Filmes':/\bvod\b/i.test(group)?'VOD':group?'Grupo':'';
+ const episode=/s\d+\s*e\d+/i.test(title)?' S01E02':/\d+x\d+/i.test(title)?' 1x02':'';
+ item='#EXTINF:-1'+(label?' group-title="'+label+'"':'')+',Exemplo'+episode;
+ }else if(item&&s&&!s.startsWith('#')){
+ const path=s.split(/[?#|]/,1)[0].toLowerCase();
+ const kind=['live','movie','series'].find(k=>path.includes('/'+k+'/'))||'outros';
+ const ext=['.ts','.m3u8','.mp4','.mkv','.avi'].find(e=>path.endsWith(e))||'';
+ samples.add(item+'\nhttps://example.invalid/'+kind+'/usuario/senha/ITEM'+ext); item=null;
+ }}
+ const reader=f.stream().pipeThrough(new TextDecoderStream()).getReader();
+ while(true){const {value,done}=await reader.read();if(done)break;
+ const lines=(rest+value).split(/\r?\n/);rest=lines.pop();if(rest.length>1048576)throw Error();lines.forEach(line);}
+ line(rest);
+ result.value=samples.size?'#EXTM3U\n'+[...samples].map((s,i)=>s.replace('ITEM',String(i+1)).replace('Exemplo','Exemplo '+(i+1))).join('\n'):'';
+ statusLine.textContent=samples.size?'Amostra gerada com formatos distintos.':'Nenhuma entrada EXTINF encontrada.';
+ }catch{statusLine.textContent='Não foi possível ler o arquivo. Use um navegador atualizado.'}
+ finally{file.value='';file.disabled=false}
+};
+</script></html>
