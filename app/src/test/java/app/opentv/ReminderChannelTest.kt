@@ -123,7 +123,10 @@ class ReminderChannelTest {
 
     private fun start(with: Intent? = null, remote: Boolean = true) {
         driver = AppDriver(remote, start = with ?: Intent())
-        if (with == null) waitForGuide()
+        if (with == null) {
+            app.openLive()
+            waitForGuide()
+        }
     }
 
     /** The app's own alert comes up for channel [id], and is answered with "Switch". */

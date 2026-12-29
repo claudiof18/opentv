@@ -90,6 +90,7 @@ class SharedSoundTest {
     private fun openGuide(previewSound: Boolean = false) {
         settings.setGuidePreviewSound(previewSound)
         driver = AppDriver(remote = true)
+        app.openLive()
         app.waitFor("the preview") { "Harbour" in app.focused && player.isPlaying }
     }
 
@@ -191,6 +192,7 @@ class SharedSoundTest {
         val device = CastDevice("Television", "127.0.0.1", television.localPort)
         graph.castManager.cast(device, CastRequest("http://127.0.0.1:9/film", "A film", "OpenTV", live = false))
         driver = AppDriver(remote = true)
+        app.openLive()
         app.waitFor("the guide") { "Harbour" in app.focused }
         app.settle()
         assertThat(server.paths).isEmpty()

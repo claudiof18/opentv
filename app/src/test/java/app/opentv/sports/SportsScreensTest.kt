@@ -108,6 +108,7 @@ class SportsScreensTest {
     private fun openPageOnTelevision() {
         settings.setAppMode(AppSettings.AppMode.TV)
         driver = AppDriver(remote = true)
+        app.openLive()
         // The guide's preview is there and gone again before anything else is played, as it is for a viewer.
         app.waitFor("the guide, and its preview") { "News One" in app.focused && server.open.get() == 1 }
         app.reach("Bulletins", KEYCODE_DPAD_LEFT)
@@ -226,6 +227,7 @@ class SportsScreensTest {
     fun `the guide's preview stops for the page and comes back after it`() {
         settings.setAppMode(AppSettings.AppMode.TV)
         driver = AppDriver(remote = true)
+        app.openLive()
         app.waitFor("the preview") { server.paths.toList() == listOf("/1") && server.open.get() == 1 }
         app.reach("Bulletins", KEYCODE_DPAD_LEFT)
         app.reach("Sports", KEYCODE_DPAD_UP)
@@ -247,6 +249,7 @@ class SportsScreensTest {
         // With one, the guide looks up whether it may still show the channel that was last on.
         settings.setPin("2468")
         driver = AppDriver(remote = true)
+        app.openLive()
         app.waitFor("the preview") { server.open.get() == 1 }
         app.reach("Bulletins", KEYCODE_DPAD_LEFT)
         app.reach("Sports", KEYCODE_DPAD_UP)
@@ -329,6 +332,7 @@ class SportsScreensTest {
     fun `on a phone it is a chip beside the favourites`() {
         settings.setAppMode(AppSettings.AppMode.PHONE)
         driver = AppDriver(remote = false)
+        app.openLive()
         app.waitFor("the list") { shows("News One") }
         app.tap("Sports")
         app.waitFor("the page") { shows("On now") && shows("Shoreline Open Tennis") }
@@ -357,6 +361,7 @@ class SportsScreensTest {
         graph.database.programmes().upsertAll(listOf(programme(2, -10, 20, "The Weather", "Weather")))
         settings.setAppMode(AppSettings.AppMode.PHONE)
         driver = AppDriver(remote = false)
+        app.openLive()
         app.waitFor("the list") { shows("News One") }
         app.waitFor("no entry") { "Sports" !in app.words }
         // That happens once it has been left alone for a while.

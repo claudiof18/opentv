@@ -299,6 +299,7 @@ class WatchRecordingTest {
     fun `a film makes room for the question as well`() {
         lockQuayNews()
         driver = AppDriver(remote = true)
+        app.openLive()
         waitForGuide()
         app.reach("Bulletins", KEYCODE_DPAD_LEFT)
         app.press(KEYCODE_DPAD_LEFT)

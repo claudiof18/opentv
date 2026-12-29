@@ -153,6 +153,7 @@ class GoingOnTest {
     /** Goes to the page with the shows, with the remote. It stays on the menu. */
     private fun openShows() {
         driver = AppDriver(remote = true)
+        app.openLive()
         app.waitFor("the Shows tab") { "Shows" in app.words }
         app.reach("Bulletins", KEYCODE_DPAD_LEFT)
         app.press(KEYCODE_DPAD_LEFT)
@@ -421,6 +422,7 @@ class GoingOnTest {
             }
         }
         driver = AppDriver(remote = true)
+        app.openLive()
         app.waitFor("the Library tab") { "Library" in app.words }
         app.reach("Bulletins", KEYCODE_DPAD_LEFT)
         app.press(KEYCODE_DPAD_LEFT)

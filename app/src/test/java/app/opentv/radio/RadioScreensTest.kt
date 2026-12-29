@@ -122,11 +122,13 @@ class RadioScreensTest {
     private fun launchOnTelevision() {
         settings.setAppMode(AppSettings.AppMode.TV)
         driver = AppDriver(remote = true)
+        app.openLive()
     }
 
     private fun launchOnPhone() {
         settings.setAppMode(AppSettings.AppMode.PHONE)
         driver = AppDriver(remote = false)
+        app.openLive()
     }
 
     private fun waitForPlaying(name: String) =

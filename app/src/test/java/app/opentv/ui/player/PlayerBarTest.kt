@@ -63,6 +63,7 @@ class PlayerBarTest {
             },
         )
         driver = AppDriver(remote = true)
+        app.openLive()
         app.waitFor("the channels") { "Harbour" in app.focused }
         app.settle(1_000)
         app.press(KEYCODE_DPAD_CENTER)

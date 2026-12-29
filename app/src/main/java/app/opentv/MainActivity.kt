@@ -412,6 +412,12 @@ private fun OpenTvApp(isTelevision: Boolean) {
     // switched off on a channel, so switching it on again should find that channel — the way
     // a set-top box does, rather than dropping the viewer on the guide.
     val bootSettings = graph.settings
+    // Starting straight on a stream should still return to its guide, including after recreation.
+    val startOnStream = rememberSaveable {
+        PlayRequests.channelId.value != null ||
+            app.opentv.core.RecordingSignals.watch.value?.isStale(System.currentTimeMillis()) == false ||
+            (bootSettings.lastChannelId != 0L && (bootSettings.resumeOnNextLaunch || bootSettings.resumeLastChannel.value))
+    }
     val appScope = androidx.compose.runtime.rememberCoroutineScope()
 
     /**
@@ -660,6 +666,7 @@ private fun OpenTvApp(isTelevision: Boolean) {
                     isTelevision = isTelevision,
                     hasSources = sourcesUi.sources.isNotEmpty(),
                     hasLiveTv = sourcesUi.hasLiveTv,
+                    startOnStream = startOnStream,
                     loadError = sourcesUi.loadError,
                     added = added,
                     onAddedShown = sourcesViewModel::addedIsShown,

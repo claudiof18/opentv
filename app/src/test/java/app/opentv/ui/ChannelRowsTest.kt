@@ -106,6 +106,7 @@ class ChannelRowsTest {
         settings.setChannelLayout(layout)
         val remote = mode == AppMode.TV
         driver = AppDriver(remote)
+        app.openLive()
         app.waitFor("the channels") { shows("Tides 0") && (!remote || FIRST in app.focused) }
         // As it opens, the guide makes sure for a moment that the remote stays on its first channel.
         app.settle(1_000)
@@ -136,6 +137,7 @@ class ChannelRowsTest {
         settings.setChannelLayout(ChannelLayout.GRID)
         settings.lastChannelId = 502L
         driver = AppDriver(true)
+        app.openLive()
         app.waitFor("the last match in World sport") { "Final match" in app.focused }
         app.settle(1000)
         assertThat(app.focused).contains("Final match")

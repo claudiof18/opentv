@@ -100,6 +100,7 @@ class RightToLeftTest {
         settings.setAppMode(AppMode.TV)
         settings.setChannelLayout(layout)
         driver = AppDriver(remote = true)
+        app.openLive()
         app.waitFor("the guide") { app.words.any { "Tides 0" in it } && "Harbour" in app.focused }
         assertThat(app.words).contains(words(language).first())
         // As it opens, the guide makes sure for a moment that the remote stays on its first channel.

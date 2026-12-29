@@ -121,4 +121,12 @@ class MixedPlaylistTest {
         assertThat(catalog.shows).hasSize(10_000)
         assertThat(catalog.episodes.values.all { it.size == 3 }).isTrue()
     }
+
+    @Test
+    fun sharedGuideIdDoesNotDiscardDifferentMovieAddresses() {
+        val entry = "#EXTINF:-1 tvg-id=\"same\" group-title=\"Films\",Title"
+        val list = listOf(1, 2, 2, 3, 4).joinToString("\n") { "$entry\nhttps://example.invalid/movie/$it.mp4" }
+        val channels = M3uParser.parse(list, 1L).channels
+        assertThat(channels.map { it.streamUrl }.distinct()).hasSize(4)
+    }
 }

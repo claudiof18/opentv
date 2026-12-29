@@ -130,6 +130,13 @@ internal class AppDriver(private val remote: Boolean, start: Intent = Intent()) 
         check(what in focused) { "The remote never reached \"$what\". It is on \"$focused\", with $words on screen" }
     }
 
+    /** Use the actual initial menu before exercising the guide or its side rail. */
+    fun openLive() {
+        val label = activity.get().getString(app.opentv.R.string.nav_live_tv)
+        waitFor("the Live TV choice") { if (remote) label in focused else label in words }
+        if (remote) press(KeyEvent.KEYCODE_DPAD_CENTER) else tap(label)
+    }
+
     fun tap(what: String) {
         val button = nodes().lastOrNull { what in it.words() && SemanticsActions.OnClick in it.config }
         checkNotNull(button) { "Nothing to tap says \"$what\", with $words on screen" }

@@ -70,6 +70,7 @@ class GuideUpdatesWithRemoteTest {
         )
         graph.settings.setAppMode(AppSettings.AppMode.TV)
         driver = AppDriver(remote = true)
+        app.openLive()
     }
 
     @After

@@ -74,7 +74,10 @@ class QuestionsTest {
         val question = context.getString(R.string.exit_title)
 
         AppDriver(remote = true).use { app ->
+            app.openLive()
             app.waitFor("the channel") { app.words.any { "News One" in it } }
+            app.press(KEYCODE_BACK)
+            app.waitFor("the section menu") { context.getString(R.string.nav_live_tv) in app.focused }
             app.press(KEYCODE_BACK)
             app.waitFor("the question") { app.words.any { question in it } }
             assertThat(app.closed).isFalse()

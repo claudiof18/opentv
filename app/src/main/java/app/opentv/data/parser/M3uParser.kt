@@ -148,7 +148,12 @@ object M3uParser {
                                 // shorter than everyone else's, and the quality switch had
                                 // nothing to switch between.
                                 val normalized = ChannelNameNormalizer.normalize(name)
-                                val identity = identityOf(tvgId, normalized, normalized.groupKey, categoryId)
+                                // A guide id can be reused across several movie cuts or episodes.
+                                // Keep live deduplication, but distinguish on-demand addresses.
+                                val path = line.substringBefore('?').substringBefore('#').substringBefore('|')
+                                val vod = path.contains("/movie/", true) || path.contains("/series/", true)
+                                val identity = identityOf(tvgId, normalized, normalized.groupKey, categoryId) +
+                                    if (vod) "|vod:${stableHash(path)}" else ""
                                 if (seenIdentities.add(identity)) {
                                     // The first entry with a given id keeps the plain id, so the
                                     // favourites, renames and guide matches a user already has

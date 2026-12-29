@@ -92,6 +92,7 @@ class GuideDescriptionTest {
         settings.setGuideDescriptionFirst(descriptionFirst)
         val remote = mode == AppSettings.AppMode.TV
         driver = AppDriver(remote)
+        app.openLive()
         app.waitFor("the guide") { shows("Tides") && (!remote || "Harbour" in app.focused) }
         // As it opens, the guide makes sure for a moment that the remote stays on its first channel.
         app.settle(1_000)

@@ -190,6 +190,7 @@ fun MainScreen(
     hasSources: Boolean,
     /** False when no provider has channels at all, as with a media server: Live TV has no tab then. */
     hasLiveTv: Boolean,
+    startOnStream: Boolean,
     /** Why there are no channels, if the last load failed. */
     loadError: String?,
     /** A provider that has just been added, to show now. [onAddedShown] is called once it is. */
@@ -245,9 +246,9 @@ fun MainScreen(
     val currentTab = remember { FocusRequester() }
 
     val sections = remember(visibleTabs) { startSections(visibleTabs) }
-    var choosing by rememberSaveable { mutableStateOf(true) }
+    var choosing by rememberSaveable { mutableStateOf(!startOnStream) }
     val hasMenu = hasSources && sections.isNotEmpty()
-    val atMenu = hasMenu && choosing
+    val atMenu = hasMenu && choosing && loadError == null
 
     if (added != null) {
         val live: ChannelsViewModel = viewModel()
@@ -277,7 +278,7 @@ fun MainScreen(
     }
 
     // Child handlers close their own panels first. Back from a section returns to the chooser.
-    val atRoot = if (hasMenu) atMenu else tab == homeTab
+    val atRoot = if (hasMenu && loadError == null) atMenu else tab == homeTab
     BackHandler(enabled = isCurrentDestination && !atRoot) {
         if (hasMenu) choosing = true else tab = homeTab
     }
