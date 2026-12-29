@@ -68,9 +68,17 @@ internal object GuideEntryPolicy {
 
     /** The index to focus, or null to leave the press to Compose's own search. */
     fun target(onScreen: List<Row>, highlightedKey: Any?, canFocus: (Int) -> Boolean): Int? {
-        val usable = onScreen.filter { canFocus(it.index) }
-        if (usable.isEmpty()) return null
-        highlightedKey?.let { key -> usable.firstOrNull { it.key == key }?.let { return it.index } }
-        return (usable.filter { it.topVisible }.minByOrNull { it.index } ?: usable.minBy { it.index }).index
+        var best: Row? = null
+        for (row in onScreen) {
+            if (!canFocus(row.index)) continue
+            if (highlightedKey != null && row.key == highlightedKey) return row.index
+            if (best == null ||
+                (row.topVisible && !best.topVisible) ||
+                (row.topVisible == best.topVisible && row.index < best.index)
+            ) {
+                best = row
+            }
+        }
+        return best?.index
     }
 }
