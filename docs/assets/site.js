@@ -41,10 +41,15 @@
     each(all("[data-short]"), function (e) { var short = link.host + link.pathname + "apk"; if (e.textContent !== short) e.textContent = short; });
   }
   each(all("[data-copy]"), function (button) {
+    var before = button.textContent, resetTimer;
     button.hidden = false;
     button.addEventListener("click", function () {
-      var text = document.querySelector(button.getAttribute("data-copy")).textContent, before = button.textContent;
-      var say = function (word) { button.textContent = word; setTimeout(function () { button.textContent = before; }, 1800); };
+      var text = document.querySelector(button.getAttribute("data-copy")).textContent;
+      var say = function (word) {
+        clearTimeout(resetTimer);
+        button.textContent = word;
+        resetTimer = setTimeout(function () { button.textContent = before; }, 1800);
+      };
       var byHand = function () {
         var box = document.createElement("textarea"), ok = false;
         box.value = text; box.style.position = "fixed"; box.style.opacity = "0";
