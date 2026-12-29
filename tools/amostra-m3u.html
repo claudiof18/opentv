@@ -1,21 +1,32 @@
 <!doctype html><html lang="pt-BR"><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Amostra privada de M3U</title>
+<title>Cópia anônima de M3U</title>
 <style>body{background:#0d1422;color:#eef4ff;font:17px/1.55 system-ui;max-width:690px;margin:6vh auto;padding:20px}h1{line-height:1.15}small{color:#89dcd0}input,textarea{display:block;width:100%;box-sizing:border-box;padding:16px;background:#172338;color:white;border:1px solid #496280;border-radius:10px;margin:14px 0}textarea{height:38vh}strong{color:#ffc785}</style>
-<small>OpenTV · Utilitário local</small><h1>Amostra privada de M3U</h1>
-<p>Desconecte a internet e selecione um arquivo local. O processamento ocorre neste navegador. A ferramenta gera exemplos com palavras de uma lista fixa e endereços inválidos. Não guarda o arquivo.</p>
+<small>OpenTV · Utilitário local</small><h1>Cópia anônima de M3U</h1>
+<p>Desconecte a internet e selecione um arquivo local. O processamento ocorre neste navegador. A ferramenta gera exemplos com palavras de uma lista fixa e endereços inválidos. O arquivo original fica no seu dispositivo. A versão completa preserva repetições, números de temporadas e episódios, e pode revelar o tamanho e a estrutura do catálogo.</p>
 <label>Arquivo M3U ou M3U8<input type="file" id="file" accept=".m3u,.m3u8,.txt"></label>
 <p id="status" role="status"></p>
-<label><strong>Revise e compartilhe apenas o texto abaixo.</strong> Os tipos de conteúdo e formatos podem revelar preferências. Os nomes e números são de exemplo.<textarea id="result" readonly spellcheck="false"></textarea></label>
+<a id="save" hidden download="opentv-anonima.m3u" style="color:#89dcd0;font-weight:bold">Baixar lista completa anonimizada</a>
+<p>Confira o arquivo baixado antes de compartilhar. Envie somente <b>opentv-anonima.m3u</b> ou a amostra curta abaixo. Os endereços example.invalid não reproduzem vídeos.</p>
+<label><strong>Amostra curta de formatos</strong> Os tipos de conteúdo e formatos podem revelar preferências. Os nomes e números são de exemplo.<textarea id="result" readonly spellcheck="false"></textarea></label>
 <script>
 const file=document.querySelector('#file'), result=document.querySelector('#result'), statusLine=document.querySelector('#status');
+const save=document.querySelector('#save');
 file.onchange=async()=>{
+ if(save.hasAttribute('href')) URL.revokeObjectURL(save.href);
+ save.hidden=true;save.removeAttribute('href');
  result.value=''; statusLine.textContent='';
  const f=file.files[0]; if(!f)return;
  file.disabled=true;
  try{
- const samples=new Set();
+ const samples=new Set(), groups=new Map(), titles=new Map(), urls=new Map(), ids=new Map();
+ const parts=['#EXTM3U\n'];
+ function number(map,key){
+  if(!map.has(key))map.set(key,map.size+1);
+  return map.get(key);
+ }
+ let alias='',count=0;
  let item=null, rest='';
  function line(s){
  s=s.trim();
@@ -24,11 +35,20 @@ file.onchange=async()=>{
  const title=s.slice(s.lastIndexOf(',')+1);
  const label=/s[eé]ries?/i.test(group)?'Séries':/filmes?|movies?/i.test(group)?'Filmes':/\bvod\b/i.test(group)?'VOD':group?'Grupo':'';
  const episode=/s\d+\s*e\d+/i.test(title)?' S01E02':/\d+x\d+/i.test(title)?' 1x02':'';
+ const marker=title.match(/(?:^|[^\p{L}\d])(?:s(\d{1,2})[ ._-]*e(\d{1,4})|(\d{1,2})x(\d{1,4}))(?!\d)/iu);
+ const suffix=marker?(marker[1]?' S'+Number(marker[1])+'E'+Number(marker[2]):' '+Number(marker[3])+'x'+Number(marker[4])):'';
+ const id=s.match(/tvg-id="([^"]+)"/i)?.[1];
+ const radio=/radio="(?:true|1)"/i.test(s);
+ alias='#EXTINF:-1'+(id?' tvg-id="canal'+number(ids,id)+'"':'')+(radio?' radio="true"':'')+
+   (label?' group-title="'+label+' '+number(groups,group)+'"':'')+
+   ',Item '+number(titles,title.slice(0,marker?.index).trim().toLowerCase())+suffix;
  item='#EXTINF:-1'+(label?' group-title="'+label+'"':'')+',Exemplo'+episode;
  }else if(item&&s&&!s.startsWith('#')){
  const path=s.split(/[?#|]/,1)[0].toLowerCase();
  const kind=['live','movie','series'].find(k=>path.includes('/'+k+'/'))||'outros';
  const ext=['.ts','.m3u8','.mp4','.mkv','.avi'].find(e=>path.endsWith(e))||'';
+ parts.push(alias+'\nhttps://example.invalid/'+kind+'/usuario/senha/'+number(urls,s)+ext+'\n');
+ count++;
  samples.add(item+'\nhttps://example.invalid/'+kind+'/usuario/senha/ITEM'+ext); item=null;
  }}
  const reader=f.stream().pipeThrough(new TextDecoderStream()).getReader();
@@ -36,7 +56,8 @@ file.onchange=async()=>{
  const lines=(rest+value).split(/\r?\n/);rest=lines.pop();if(rest.length>1048576)throw Error();lines.forEach(line);}
  line(rest);
  result.value=samples.size?'#EXTM3U\n'+[...samples].map((s,i)=>s.replace('ITEM',String(i+1)).replace('Exemplo','Exemplo '+(i+1))).join('\n'):'';
- statusLine.textContent=samples.size?'Amostra gerada com formatos distintos.':'Nenhuma entrada EXTINF encontrada.';
+ if(count){save.href=URL.createObjectURL(new Blob(parts,{type:'application/octet-stream'}));save.hidden=false}
+ statusLine.textContent=samples.size?count+' entradas processadas. '+groups.size+' grupos com nome.' :'Nenhuma entrada EXTINF encontrada.';
  }catch{statusLine.textContent='Não foi possível ler o arquivo. Use um navegador atualizado.'}
  finally{file.value='';file.disabled=false}
 };
