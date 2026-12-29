@@ -6,6 +6,7 @@
 package app.opentv
 
 import app.opentv.ui.Tab
+import app.opentv.ui.railTabs
 import app.opentv.ui.tabWidths
 import app.opentv.ui.visibleTabs
 import com.google.common.truth.Truth.assertThat
@@ -17,6 +18,14 @@ import org.junit.Test
  * since 0.15.1 a switched-off section is hidden everywhere instead, behind a confirmation.
  */
 class NavTabsTest {
+
+    @Test
+    fun sideRailStartsWithHistoryAndKeepsRadioAfterLibrary() {
+        assertThat(railTabs(visibleTabs(true, true, true, radio = true)))
+            .containsExactly(Tab.MY_VIEW, Tab.LIVE, Tab.MOVIES, Tab.SHOWS, Tab.LIBRARY, Tab.RADIO).inOrder()
+        assertThat(railTabs(visibleTabs(true, false, false))).containsExactly(Tab.LIVE, Tab.LIBRARY).inOrder()
+        assertThat(railTabs(visibleTabs(false, false, true))).containsExactly(Tab.MY_VIEW, Tab.SHOWS, Tab.LIBRARY).inOrder()
+    }
 
     @Test
     fun `every section on shows every tab, library last`() {

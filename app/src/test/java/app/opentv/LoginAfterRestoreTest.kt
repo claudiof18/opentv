@@ -14,6 +14,7 @@ import app.opentv.core.ServiceLocator
 import app.opentv.data.model.Channel
 import app.opentv.data.model.Source
 import app.opentv.data.model.SourceKind
+import app.opentv.data.model.StreamKind
 import app.opentv.data.work.SyncWorker
 import app.opentv.testing.ComposeScreen
 import app.opentv.testing.FakeHttpServer
@@ -180,7 +181,7 @@ class LoginAfterRestoreTest {
 
     private fun openMovies() {
         films = VodViewModel(app)
-        films.ensureVodLoaded()
+        films.viewModelScope.launch { films.ensureVodLoaded(StreamKind.MOVIE) }
     }
 
     private suspend fun assertAllIsBack() {
@@ -188,6 +189,30 @@ class LoginAfterRestoreTest {
         assertThat(channels().map { it.name }).containsExactlyElementsIn(CHANNELS)
         assertThat(favourites()).containsExactly("Weather", "News").inOrder()
         assertThat(channels().filter { it.hidden }.map { it.name }).containsExactly("Kids")
+    }
+
+    @Test
+    fun liveThenMoviesThenShowsFetchOnlyTheRequestedSection() = runBlocking<Unit> {
+        graph.sourceRepository.save(panel)
+        val source = provider()
+        graph.catalogRepository.syncLive(source, 1_000)
+        films = VodViewModel(app)
+        screen.settle()
+        fun actions() = server.requests.mapNotNull { it.query["action"] }
+        assertThat(actions()).containsExactly("get_live_categories", "get_live_streams")
+        server.requests.clear()
+
+        films.ensureVodLoaded(StreamKind.MOVIE)
+        screen.until("movies synced") { graph.settings.vodSyncedAtMillis(source.id, StreamKind.MOVIE) > 0 }
+        assertThat(actions()).containsExactly("get_vod_categories", "get_vod_streams")
+        assertThat(graph.settings.vodSyncedAtMillis(source.id, StreamKind.SERIES)).isEqualTo(0)
+        server.requests.clear()
+
+        films.ensureVodLoaded(StreamKind.MOVIE)
+        films.ensureVodLoaded(StreamKind.SERIES)
+        screen.until("series synced") { graph.settings.vodSyncedAtMillis(source.id, StreamKind.SERIES) > 0 }
+        assertThat(actions()).containsExactly("get_series_categories", "get_series")
+        assertThat(provider().syncMovies && provider().syncSeries).isTrue()
     }
 
     @Test
@@ -243,7 +268,7 @@ class LoginAfterRestoreTest {
         screen.until("why there are no films") { films.movieLoadFailure.value != null }
         assertThat(favouriteFilms()).isEqualTo(0)
         filmsDown = false
-        films.refreshVod()
+        films.viewModelScope.launch { films.ensureVodLoaded(StreamKind.MOVIE, force = true) }
         screen.until("the favourite film") { favouriteFilms() == 1 }
     }
 

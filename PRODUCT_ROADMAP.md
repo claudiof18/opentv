@@ -4,6 +4,8 @@
 
 Ao abrir com uma fonte, escolher TV ao vivo, Filmes ou Séries antes de percorrer listas. Manter seções desligadas fora do menu, voltar à escolha pelo botão Voltar e reutilizar as telas atuais. A referência é o comportamento descrito do HotPlayer. Não há código de terceiros nesta implementação do menu.
 
+Implementação atual: a seção escolhida é carregada isoladamente, com sincronização de filmes e séries independente.
+
 Amostra anonimizada de oito entradas. Os três primeiros itens são canais, inclusive os dos grupos Filmes e Séries sem extensão. O quarto é filme. Os quatro restantes são episódios de títulos distintos, inclusive um 1x02 dentro de /movie/. Validar em lista real apenas no aparelho do usuário. Acompanhar agrupamento, proteção por PIN e atualizações da fonte.
 
 1. **Confiabilidade da versão atual.** Reproduzir os testes nas quatro variantes, confirmar atualização sem perda de favoritos e restaurar um backup em ambiente isolado. Critério de saída: relatórios sem falhas e dados preservados.

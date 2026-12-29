@@ -1342,7 +1342,17 @@ class AppSettings private constructor(context: Context) {
     fun vodSyncedAtMillis(sourceId: Long): Long = prefs.getLong("$KEY_VOD_SYNCED_AT:$sourceId", 0L)
 
     fun setVodSyncedAtMillis(sourceId: Long, value: Long) {
-        prefs.edit().putLong("$KEY_VOD_SYNCED_AT:$sourceId", value).apply()
+        val key = "$KEY_VOD_SYNCED_AT:$sourceId"
+        prefs.edit().putLong(key, value)
+            .remove("$key:MOVIE").remove("$key:SERIES").apply()
+    }
+
+    // Older versions refreshed both sections together. Honour that stamp until each is refreshed.
+    fun vodSyncedAtMillis(sourceId: Long, kind: StreamKind): Long =
+        prefs.getLong("$KEY_VOD_SYNCED_AT:$sourceId:$kind", vodSyncedAtMillis(sourceId))
+
+    fun setVodSyncedAtMillis(sourceId: Long, kind: StreamKind, value: Long) {
+        prefs.edit().putLong("$KEY_VOD_SYNCED_AT:$sourceId:$kind", value).apply()
     }
 
     /** Forgets every source's VOD freshness stamp (and the old single stamp), so the next open re-syncs. */

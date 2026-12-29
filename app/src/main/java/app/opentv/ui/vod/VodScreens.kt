@@ -51,6 +51,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -73,6 +75,7 @@ import app.opentv.data.model.AddonTitle
 import app.opentv.data.model.Category
 import app.opentv.data.model.Movie
 import app.opentv.data.model.Series
+import app.opentv.data.model.StreamKind
 import app.opentv.data.parser.displayTitle
 import app.opentv.data.repo.VodFailure
 import app.opentv.ui.VodViewModel
@@ -112,10 +115,11 @@ fun MoviesScreen(
 
     // Pull the movie library the first time this tab is opened, not at login; refresh the computed
     // home rows (recommended, by-genre) on open too — cheap, and covers a library already on disk.
-    LaunchedEffect(Unit) {
-        if (hasSources) viewModel.ensureVodLoaded()
-        viewModel.loadHomeFeeds()
+    val scope = rememberCoroutineScope()
+    LaunchedEffect(viewModel, hasSources) {
+        if (hasSources) launch { viewModel.ensureVodLoaded(StreamKind.MOVIE) }
         viewModel.lookAtAddons()
+        viewModel.watchHomeFeeds(StreamKind.MOVIE)
     }
 
     // null = the curated home rows; a category id = that category's full grid.
@@ -142,7 +146,7 @@ fun MoviesScreen(
                     hasSources && loadFailure != null -> VodLoadFailed(
                         stringResource(R.string.vod_movies_failed),
                         loadFailure!!,
-                        onRetry = { viewModel.refreshVod() },
+                        onRetry = { scope.launch { viewModel.ensureVodLoaded(StreamKind.MOVIE, force = true) } },
                     )
                     hasSources -> EmptyVod(stringResource(R.string.vod_no_movies), stringResource(R.string.vod_no_movies_provider))
                     else -> EmptyVod(stringResource(R.string.vod_no_movies), stringResource(R.string.vod_no_movies_add))
@@ -274,10 +278,11 @@ fun SeriesScreen(
     val known by viewModel.seriesChoices.collectAsState()
     val choices = known ?: remember { VodChoices() }
 
-    LaunchedEffect(Unit) {
-        if (hasSources) viewModel.ensureVodLoaded()
-        viewModel.loadHomeFeeds()
+    val scope = rememberCoroutineScope()
+    LaunchedEffect(viewModel, hasSources) {
+        if (hasSources) launch { viewModel.ensureVodLoaded(StreamKind.SERIES) }
         viewModel.lookAtAddons()
+        viewModel.watchHomeFeeds(StreamKind.SERIES)
     }
 
     // Saveable so backing out of a title returns to the category grid, not the home rows.
@@ -301,7 +306,7 @@ fun SeriesScreen(
                     hasSources && loadFailure != null -> VodLoadFailed(
                         stringResource(R.string.vod_shows_failed),
                         loadFailure!!,
-                        onRetry = { viewModel.refreshVod() },
+                        onRetry = { scope.launch { viewModel.ensureVodLoaded(StreamKind.SERIES, force = true) } },
                     )
                     hasSources -> EmptyVod(stringResource(R.string.vod_no_shows), stringResource(R.string.vod_no_shows_provider))
                     else -> EmptyVod(stringResource(R.string.vod_no_shows), stringResource(R.string.vod_no_shows_add))

@@ -8,3 +8,5 @@
 - [ ] P1 — Revisar exposição de URLs nos diagnósticos e preferir HTTPS quando o provedor permitir.
 - [ ] P2 — Validar otimizações de recursos em Fire TV antes de atualizar o AGP. Revisar distribuição e links do fork antes de publicar.
 - [x] Corrigir instruções do SDK, normalizar gradlew.bat, testar cópia repetida no site e simplificar seleção de foco.
+- [x] Carregar somente a seção VOD escolhida e reordenar o menu lateral.
+- [ ] Validar no aparelho o tempo de abertura de cada seção com a lista autorizada.

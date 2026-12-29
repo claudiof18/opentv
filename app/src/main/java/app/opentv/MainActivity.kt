@@ -56,6 +56,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -372,7 +373,8 @@ private fun OpenTvApp(isTelevision: Boolean) {
     val navController = rememberNavController()
     val currentBackStackEntry by navController.currentBackStackEntryAsState()
     val sourcesViewModel: SourcesViewModel = viewModel()
-    val vodViewModel: VodViewModel = viewModel()
+    // Share the detail model across routes, but create it only on a title or person page.
+    val detailOwner = checkNotNull(LocalViewModelStoreOwner.current)
     val profilesViewModel: ProfilesViewModel = viewModel()
     val sourcesUi by sourcesViewModel.ui.collectAsState()
     val added by sourcesViewModel.added.collectAsState()
@@ -934,7 +936,7 @@ private fun OpenTvApp(isTelevision: Boolean) {
                 val seriesId = entry.arguments?.getString("seriesId")?.toLongOrNull() ?: return@page
                 SeriesDetailScreen(
                     seriesId = seriesId,
-                    viewModel = vodViewModel,
+                    viewModel = viewModel<VodViewModel>(detailOwner),
                     onPlayEpisode = { key, url, title ->
                         navController.navigate(
                             Routes.vodPlayer(key, url, title, "OpenTV/0.1 (Android)"),
@@ -949,6 +951,7 @@ private fun OpenTvApp(isTelevision: Boolean) {
 
             page(Routes.MOVIE_DETAIL, WindowInsetsSides.Bottom) { entry ->
                 val movieId = entry.arguments?.getString("movieId")?.toLongOrNull() ?: return@page
+                val vodViewModel = viewModel<VodViewModel>(detailOwner)
                 MovieDetailScreen(
                     movieId = movieId,
                     viewModel = vodViewModel,
@@ -996,7 +999,7 @@ private fun OpenTvApp(isTelevision: Boolean) {
             page(Routes.PERSON, WindowInsetsSides.Bottom) { entry ->
                 PersonScreen(
                     name = entry.text("name"),
-                    viewModel = vodViewModel,
+                    viewModel = viewModel<VodViewModel>(detailOwner),
                     onOpenMovie = { movie -> navController.navigate(Routes.movieDetail(movie.id)) },
                     onOpenSeries = { series -> navController.navigate(Routes.seriesDetail(series.id)) },
                     onBack = { navController.popScreen() },

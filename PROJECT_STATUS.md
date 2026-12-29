@@ -23,3 +23,7 @@ O APK GithubDebug com menu foi testado pelo usuário. Antes da alteração do XM
 O teste de regressão em servidor local reproduziu HTTP 404 em /panel/get.php/xmltv.php. O arquivo de programação fica no mesmo diretório da playlist em servidores compatíveis. Os arquivos públicos BR1 e BR2 do epgshare01 responderam com gzip e XMLTV válido durante a verificação. A resposta do provedor privado precisa ser conferida no aparelho.
 
 Após a correção do guia, assembleGithubDebug passou e os testes selecionados de guias, EPG, Xtream, login, menu e M3U tiveram 358 aprovações, 0 ignorados e nenhuma falha. A assinatura de depuração é a mesma da versão anterior.
+
+## Carga sob demanda e menu
+
+Implementada a carga por seção: ao escolher TV ao vivo, o ViewModel de filmes/séries não é criado e a sincronização fica limitada à seção aberta. Filmes e séries mantêm carimbos independentes. O menu lateral segue Meu histórico, TV ao vivo, Filmes, Séries, Biblioteca e Rádio. Os testes direcionados de VOD, menu, login e M3U passaram; falta validar os tempos percebidos no aparelho.

@@ -92,6 +92,18 @@ class VodRowsTest {
         graph.database.sources().insert(Source(name = name, kind = kind, url = "http://${name.replace(' ', '-')}.example")).also { added += it }
 
     @Test
+    fun shelvesWaitForTheSelectedScreen() {
+        screen.until("local titles available") { vm.recentlyAddedMovies.value.isNotEmpty() }
+        assertThat(vm.recommendedMovies.value).isEmpty()
+        assertThat(vm.movieGenreRows.value).isEmpty()
+        assertThat(vm.seriesGenreRows.value).isEmpty()
+        screen.show { Shows() }
+        screen.until("only show genres") { vm.seriesGenreRows.value.isNotEmpty() }
+        assertThat(vm.movieGenreRows.value).isEmpty()
+        assertThat(vm.recommendedMovies.value).isEmpty()
+    }
+
+    @Test
     fun `cursor shelves match the full catalogue ranking and genre limits`() = runBlocking<Unit> {
         graph.database.movies().upsertAll((1..150).map { i ->
             film(provider, "extra$i").copy(
@@ -119,7 +131,10 @@ class VodRowsTest {
         vm.selectVodSource(server)
         shows("s1", "s2")
         assertThat(vm.recentlyAddedSeries.value.map { it.seriesId }).containsExactly("ss")
-        assertThat(vm.seriesGenreRows.value.flatMap { it.items }.map { it.seriesId }).containsExactly("ss")
+        assertThat(vm.seriesGenreRows.value).isEmpty()
+        val seriesWatcher = watching.launch { vm.watchHomeFeeds(StreamKind.SERIES) }
+        screen.until("series opened") { vm.seriesGenreRows.value.flatMap { it.items }.map { it.seriesId } == listOf("ss") }
+        seriesWatcher.cancel()
 
         vm.selectVodSource(provider)
         shows("p1", "p2")
@@ -140,7 +155,7 @@ class VodRowsTest {
     @Test
     fun `a provider that is switched off is in none of the rows`() {
         runBlocking { graph.database.sources().byId(provider)!!.let { graph.database.sources().update(it.copy(enabled = false)) } }
-        vm.loadHomeFeeds()
+        watchMovies()
         screen.until("the genre rows leave it out") { genres() == setOf("s1", "s2") }
         screen.until("the newest leave it out") { vm.recentlyAddedMovies.value.map { it.streamId }.toSet() == setOf("s1", "s2") }
         screen.until("nothing of it is there to carry on with") { vm.continueWatchingMovies.value.map { it.title } == listOf("Film s2") }
@@ -245,7 +260,11 @@ class VodRowsTest {
     }
 
     /** Every row of films together shows just [ids]: the newest, by genre, what to carry on with, and what to watch. */
+    private val movieWatcher by lazy { watching.launch { vm.watchHomeFeeds(StreamKind.MOVIE) } }
+    private fun watchMovies() { movieWatcher.start() }
+
     private fun shows(vararg ids: String) {
+        watchMovies()
         val all = ids.toSet()
         screen.until("newest") { vm.recentlyAddedMovies.value.map { it.streamId }.toSet() == all }
         screen.until("by genre") { genres() == all }

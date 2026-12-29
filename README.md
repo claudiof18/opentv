@@ -12,6 +12,8 @@ Ao abrir, adicione uma fonte autorizada (lista M3U ou credenciais Xtream) e agua
 
 Depois de cadastrar a fonte, escolha **TV ao vivo**, **Filmes** ou **Séries**. Use as setas e OK na TV ou toque no celular. Voltar na raiz de uma seção reabre o menu. As seções desativadas permanecem ocultas. A retomada automática do último canal, se ativada, continua funcionando.
 
+Filmes e Séries são carregados sob demanda: abrir TV ao vivo não baixa os dois catálogos VOD em segundo plano. O menu lateral exibe Meu histórico, TV ao vivo, Filmes, Séries e Biblioteca (Rádio, quando disponível).
+
 Para uma lista já cadastrada, atualize a fonte nas configurações. O nome do grupo sozinho não identifica um vídeo sob demanda. Os caminhos do endereço, o tipo de arquivo e a numeração de episódios ajudam a separar o conteúdo. Entradas incertas continuam na TV. Para relatar um formato, abra [o gerador local](tools/amostra-m3u.html) offline e revise a saída antes de compartilhar. Nunca cole a URL privada em uma issue.
 
 **A free, open-source IPTV player for Android TV, Fire TV, phones and tablets** — now on Google Play, with a companion app for Apple TV, iPhone, iPad and Mac.

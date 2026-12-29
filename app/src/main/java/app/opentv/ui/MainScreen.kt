@@ -174,6 +174,10 @@ internal fun tabWidths(names: List<Int>, available: Int, gap: Int): List<Int> {
     return widths.map { it + gap + left / names.size }
 }
 
+/** Rail order is independent of the home tab, the initial chooser and the phone bottom bar. */
+internal fun railTabs(visible: List<Tab>): List<Tab> =
+    listOf(Tab.MY_VIEW, Tab.LIVE, Tab.MOVIES, Tab.SHOWS, Tab.LIBRARY, Tab.RADIO).filter { it in visible }
+
 private val RAIL_COLLAPSED = app.opentv.core.GuideFit.NAV_RAIL_DP.dp
 private val RAIL_EXPANDED = 236.dp
 
@@ -251,14 +255,14 @@ fun MainScreen(
     val atMenu = hasMenu && choosing && loadError == null
 
     if (added != null) {
-        val live: ChannelsViewModel = viewModel()
-        val vod: VodViewModel = viewModel()
+        val live = if (!added.films) viewModel<ChannelsViewModel>() else null
+        val vod = if (added.films) viewModel<VodViewModel>() else null
         LaunchedEffect(added) {
             choosing = true
-            if (!added.films && Tab.LIVE in visibleTabs) {
+            if (live != null && Tab.LIVE in visibleTabs) {
                 live.selectSource(added.sourceId)
                 tab = Tab.LIVE
-            } else if (added.films && Tab.MOVIES in visibleTabs) {
+            } else if (vod != null && Tab.MOVIES in visibleTabs) {
                 vod.selectVodSource(added.sourceId)
                 tab = Tab.MOVIES
                 // Live TV takes the remote's highlight itself. Here it would go to the first tab.
@@ -410,7 +414,7 @@ fun MainScreen(
     Column(Modifier.fillMaxSize().then(searchKeys).windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom))) {
       Row(Modifier.weight(1f).fillMaxWidth()) {
         NavRail(
-            tabs = visibleTabs,
+            tabs = remember(visibleTabs) { railTabs(visibleTabs) },
             current = tab,
             onSelect = { tab = it },
             onOpenSearch = onOpenSearch,

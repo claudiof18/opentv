@@ -87,8 +87,7 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.drop
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -1578,21 +1577,20 @@ class VodViewModel(app: Application) : AndroidViewModel(app) {
         movieCategory.value = null
         seriesCategory.value = null
         if (selectedVodSource.value == sourceId) return
-        homeFeedsRound++
-        loadedHomeFeeds = null
+        loadedHomeFeeds.clear()
         _homeFeedsLoading.value = true
         selectedVodSource.value = sourceId
+        refreshRows.value++
         // The rows of the provider that was shown until now.
         _recommendedMovies.value = emptyList()
         _movieGenreRows.value = emptyList()
         _seriesGenreRows.value = emptyList()
-        loadHomeFeeds()
     }
 
     // ---- Netflix-style home rows ----------------------------------------------------------------
     // All of them hold to the provider filter. "Recently added" is reactive: it fills in live as a
     // VOD sync lands. The computed feeds (recommended, by-genre) are held in the StateFlows below
-    // and (re)built by [loadHomeFeeds] from one shared scan of the library — guarded so opening the
+    // and built by [watchHomeFeeds] for the visible section — guarded so opening the
     // tab twice, or recomposing, does not re-scan a 20k-title catalogue; it recomputes only on a
     // change of profile or provider, or catalogue growth.
 
@@ -1619,45 +1617,16 @@ class VodViewModel(app: Application) : AndroidViewModel(app) {
     private data class HomeFeedsKey(
         val profileId: Long,
         val sourceId: Long?,
-        val movieCount: Int,
-        val seriesCount: Int,
-        val closed: List<String>,
+        val count: Int,
+        val closed: String,
     )
 
-    /** The categories of films and those of shows that are hidden. */
-    private val closedTitles: Flow<List<String>> =
-        combine(listOf(StreamKind.MOVIE, StreamKind.SERIES).map(graph.catalogRepository::observeClosedTitles)) { it.toList() }
-
-    @Volatile private var loadedHomeFeeds: HomeFeedsKey? = null
-
-    /** Goes up when another provider is chosen: rows still being worked out for the one before are dropped. */
-    private var homeFeedsRound = 0
-
+    private val loadedHomeFeeds = mutableMapOf<StreamKind, HomeFeedsKey>()
+    private val refreshRows = MutableStateFlow(0)
     private val _homeFeedsLoading = MutableStateFlow(false)
-
-    /** Another provider was chosen and its rows are being worked out: no rows doesn't mean no films yet. */
     val homeFeedsLoading: StateFlow<Boolean> = _homeFeedsLoading.asStateFlow()
 
-    /** Serialises [loadHomeFeeds] so two near-simultaneous calls (screen open + the profile emit in
-     *  `init`) can't both start the heavy scan — the second waits, sees the guard satisfied, returns.
-     *  MUST be declared before the `init` block below: `activeProfileId` is a StateFlow, so its
-     *  `collect` fires synchronously during construction, and Kotlin initialises properties top to
-     *  bottom — declared after `init`, this mutex would still be null when the first collect runs. */
-    private val homeFeedsMutex = Mutex()
-
     init {
-        // The home feeds are per profile (Recommended) and per catalogue (the genre rows). Rebuild
-        // them when the active profile changes — and once at start. Routed through the guarded
-        // [loadHomeFeeds] so a profile switch triggers exactly one library scan, and re-opening the
-        // tab with the same profile and an unchanged catalogue triggers none. Reads an empty result
-        // until a VOD sync has populated the catalogue; [ensureVodLoaded] re-runs it once one has.
-        viewModelScope.launch {
-            settings.activeProfileId.collect { loadHomeFeeds() }
-        }
-        // And when a category is hidden, or shown again, while the pages are there.
-        viewModelScope.launch {
-            closedTitles.distinctUntilChanged().drop(1).collect { loadHomeFeeds() }
-        }
         // A filter on a provider that has been removed since would leave both pages empty.
         viewModelScope.launch {
             graph.sourceRepository.observeAll().collect { all ->
@@ -1667,51 +1636,34 @@ class VodViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    /**
-     * Recompute recommendations and genre shelves only for a changed library or profile.
-     * The repository ranks lightweight cursor rows before fetching the titles to display.
-     */
-    fun loadHomeFeeds() {
-        viewModelScope.launch {
-            homeFeedsMutex.withLock {
-                val round = homeFeedsRound
-                val profileId = settings.activeProfileId.value
-                val sourceId = selectedVodSource.value
-                val movieCount = runCatching { graph.catalogRepository.movieCount(sourceId) }.getOrDefault(0)
-                val seriesCount = runCatching { graph.catalogRepository.seriesCount(sourceId) }.getOrDefault(0)
-
-                // Already built for this profile and this exact catalogue? Then a tab re-open or a
-                // recomposition must not trigger another full-library scan. Only a change of profile
-                // or provider, other hidden categories, or a catalogue whose size moved gets past here.
-                val wanted = HomeFeedsKey(profileId, sourceId, movieCount, seriesCount, closedTitles.first())
-                if (loadedHomeFeeds != wanted) {
-                    loadMovieHomeFeeds(profileId, sourceId, round)
-                    loadSeriesHomeFeeds(sourceId, round)
+    /** Collected by the visible screen. Leaving it cancels its queries and profile observer. */
+    internal suspend fun watchHomeFeeds(kind: StreamKind) {
+        val repo = graph.catalogRepository
+        val movies = kind == StreamKind.MOVIE
+        combine(settings.activeProfileId, selectedVodSource, repo.observeClosedTitles(kind), refreshRows) {
+            profile, source, closed, _ -> Triple(profile, source, closed)
+        }.collectLatest { (profile, source, closed) ->
+            _homeFeedsLoading.value = true
+            try {
+                val count = if (movies) repo.movieCount(source) else repo.seriesCount(source)
+                val key = HomeFeedsKey(profile, source, count, closed)
+                if (loadedHomeFeeds[kind] == key) return@collectLatest
+                if (movies) {
+                    val (recommended, genres) = repo.movieHome(profile, source)
+                    _recommendedMovies.value = recommended
+                    _movieGenreRows.value = genres
+                } else {
+                    _seriesGenreRows.value = repo.seriesHome(source)
                 }
-                // Another provider chosen in the meantime? Its own run is waiting for this one.
-                if (homeFeedsRound == round) {
-                    loadedHomeFeeds = wanted
-                    _homeFeedsLoading.value = false
-                }
+                loadedHomeFeeds[kind] = key
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w("OpenTV", "Could not build $kind rows", e)
+            } finally {
+                _homeFeedsLoading.value = false
             }
         }
-    }
-
-    private suspend fun loadMovieHomeFeeds(profileId: Long, sourceId: Long?, round: Int) {
-        val (recommended, genres) = runCatching {
-            graph.catalogRepository.movieHome(profileId, sourceId)
-        }.getOrDefault(emptyList<Movie>() to emptyList())
-        if (homeFeedsRound != round) return
-        _recommendedMovies.value = recommended
-        _movieGenreRows.value = genres
-    }
-
-    private suspend fun loadSeriesHomeFeeds(sourceId: Long?, round: Int) {
-        val genres = runCatching {
-            graph.catalogRepository.seriesHome(sourceId)
-        }.getOrDefault(emptyList())
-        if (homeFeedsRound != round) return
-        _seriesGenreRows.value = genres
     }
 
     // Movies + series load on demand — the first time the user opens Movies or Shows — rather than
@@ -1721,9 +1673,8 @@ class VodViewModel(app: Application) : AndroidViewModel(app) {
     val vodLoading: StateFlow<Boolean> = _vodLoading.asStateFlow()
 
     /** When each source was last asked in this run, so one that keeps failing is not asked at every visit. */
-    private val vodAsked = mutableMapOf<Long, Long>()
+    private val vodAsked = mutableMapOf<StreamKind, MutableMap<Long, Long>>()
     private val vodSync = Mutex()
-    private var vodRefreshing = false
 
     // Why the last load could not fetch movies / shows, per source, when it could not. A source
     // that loaded (even to an empty list) has no entry, so the screens keep their plain "no
@@ -1749,31 +1700,20 @@ class VodViewModel(app: Application) : AndroidViewModel(app) {
      * [VodSyncPolicy]), so one added since the last visit gets its films and shows without the app
      * being restarted.
      */
-    fun ensureVodLoaded() {
-        viewModelScope.launch { vodSync.withLock { syncVodIfStale(force = false) } }
-    }
-
-    /**
-     * Force a fresh download of the movies/series catalogue, ignoring the freshness cache. Wired
-     * to the pull-to-refresh / refresh action so the user always has a way to pull new titles in
-     * before the TTL lapses.
-     */
-    fun refreshVod() {
-        if (vodRefreshing) return
-        vodRefreshing = true
-        viewModelScope.launch {
+    suspend fun ensureVodLoaded(kind: StreamKind, force: Boolean = false) {
+        vodSync.withLock {
             try {
-                vodSync.withLock { syncVodIfStale(force = true) }
+                syncVodIfStale(kind, force)
             } finally {
-                vodRefreshing = false
+                _vodLoading.value = false
             }
         }
     }
 
-    private fun vodSyncedAt(source: Source): Long =
-        if (source.kind == SourceKind.STALKER && graph.portalLibrary.isUnfinished(source.id)) 0L else settings.vodSyncedAtMillis(source.id)
+    private fun vodSyncedAt(source: Source, kind: StreamKind): Long =
+        if (source.kind == SourceKind.STALKER && graph.portalLibrary.isUnfinished(source.id)) 0L else settings.vodSyncedAtMillis(source.id, kind)
 
-    private suspend fun syncVodIfStale(force: Boolean) {
+    private suspend fun syncVodIfStale(kind: StreamKind, force: Boolean) {
         val now = System.currentTimeMillis()
 
         val sources = try {
@@ -1792,35 +1732,41 @@ class VodViewModel(app: Application) : AndroidViewModel(app) {
         // was both the multi-minute "Loading movies & shows…" and the bandwidth hog that starved
         // the live preview into buffering. Only sources whose stamp has lapsed are fetched; the
         // stamp is per source so one provider that keeps failing does not drag the others along.
-        val due = if (force) sources else VodSyncPolicy.due(sources, vodAsked, { id -> vodSyncedAt(sources.first { it.id == id }) }, now)
-        if (due.isEmpty()) {
-            loadHomeFeeds()
-            return
-        }
+        val eligible = sources.filter { it.offers(kind) }
+        val asked = vodAsked.getOrPut(kind) { mutableMapOf() }
+        val due = if (force) eligible else VodSyncPolicy.due(
+            eligible, asked, { id -> vodSyncedAt(eligible.first { it.id == id }, kind) }, now,
+        )
+        if (due.isEmpty()) return
 
         _vodLoading.value = true
-        StatusBus.during("Loading movies & shows…") {
+        val label = if (kind == StreamKind.MOVIE) R.string.vod_loading_movies else R.string.vod_loading_shows
+        StatusBus.during(getApplication<Application>().getString(label)) {
             for (source in due) {
-                vodAsked[source.id] = now
+                // Scope this request only. The stored provider switches must stay unchanged.
+                val scoped = source.copy(syncMovies = kind == StreamKind.MOVIE, syncSeries = kind == StreamKind.SERIES)
                 // Never throws; null for a source kind with no VOD here.
-                val report = graph.catalogRepository.syncVod(source, now, progress = StatusBus::setProgress)
+                val report = graph.catalogRepository.syncVod(scoped, now, progress = StatusBus::setProgress)
+                asked[source.id] = now
                 StatusBus.setProgress(null)
-                movieFailures.value = movieFailures.value.withFailure(source.id, report?.movies)
-                seriesFailures.value = seriesFailures.value.withFailure(source.id, report?.series)
+                if (kind == StreamKind.MOVIE) {
+                    movieFailures.value = movieFailures.value.withFailure(source.id, report?.movies)
+                } else {
+                    seriesFailures.value = seriesFailures.value.withFailure(source.id, report?.series)
+                }
                 // Stamp unless a retry might do better (a timeout, no connection, or a fallback
                 // that left most categories out). A provider that simply has no movies or series
                 // is stamped like any other, so it is not re-fetched on every launch.
-                if (report == null || report.canStampFresh) settings.setVodSyncedAtMillis(source.id, now)
+                if (report == null || report.canStampFresh) settings.setVodSyncedAtMillis(source.id, kind, now)
             }
         }
-        _vodLoading.value = false
         // What a restored backup has about films has been waiting for them.
         if (movieFailures.value.isEmpty() && seriesFailures.value.isEmpty()) {
             runCatching { BackupManager.from(getApplication()).applyPending(now) }
                 .onFailure { Log.w("OpenTV", "Applying restored choices failed", it) }
         }
         // The catalogue may have grown — recompute the computed home rows off the fresh data.
-        loadHomeFeeds()
+        refreshRows.value++
     }
 
     // ---- VOD search (shared by the unified search screen) --------------------------------------
