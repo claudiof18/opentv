@@ -2,6 +2,8 @@
 
 ## Não publicado — claudiof18
 
+- Preservada a ordem de categorias encontrada na lista M3U e melhorado o aproveitamento de capas de séries via TMDB na tela de detalhes.
+
 - Corrigido o caminho do XMLTV em playlists get.php com autenticação. Adicionados os guias brasileiros BR1 e BR2, desligados por padrão.
 - Menu inicial adaptado a controle remoto e toque para TV ao vivo, Filmes e Séries.
 - Separação local de listas M3U mistas com reconhecimento de filmes, séries, temporadas e episódios.

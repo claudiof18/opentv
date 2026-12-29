@@ -7,20 +7,24 @@
 <p>Desconecte a internet e selecione um arquivo local. O processamento ocorre neste navegador. A ferramenta gera exemplos com palavras de uma lista fixa e endereços inválidos. O arquivo original fica no seu dispositivo. A versão completa preserva repetições, números de temporadas e episódios, e pode revelar o tamanho e a estrutura do catálogo.</p>
 <label>Arquivo M3U ou M3U8<input type="file" id="file" accept=".m3u,.m3u8,.txt"></label>
 <p id="status" role="status"></p>
+<label><strong>Diagnóstico de metadados</strong> Relatório agregado, sem nomes, endereços, valores dos atributos ou credenciais. Revise antes de compartilhar.<textarea id="diagnostic" readonly spellcheck="false"></textarea></label>
 <a id="save" hidden download="opentv-anonima.m3u" style="color:#89dcd0;font-weight:bold">Baixar lista completa anonimizada</a>
 <p>Confira o arquivo baixado antes de compartilhar. Envie somente <b>opentv-anonima.m3u</b> ou a amostra curta abaixo. Os endereços example.invalid não reproduzem vídeos.</p>
 <label><strong>Amostra curta de formatos</strong> Os tipos de conteúdo e formatos podem revelar preferências. Os nomes e números são de exemplo.<textarea id="result" readonly spellcheck="false"></textarea></label>
 <script>
 const file=document.querySelector('#file'), result=document.querySelector('#result'), statusLine=document.querySelector('#status');
 const save=document.querySelector('#save');
+const diagnostic=document.querySelector('#diagnostic');
 file.onchange=async()=>{
  if(save.hasAttribute('href')) URL.revokeObjectURL(save.href);
  save.hidden=true;save.removeAttribute('href');
- result.value=''; statusLine.textContent='';
+ result.value=''; diagnostic.value=''; statusLine.textContent='';
  const f=file.files[0]; if(!f)return;
  file.disabled=true;
  try{
  const samples=new Set(), groups=new Map(), titles=new Map(), urls=new Map(), ids=new Map();
+ const totals={todos:0, imagens:0, descricao:0, nota:0, ano:0, identificador:0};
+ const keys={imagens:['tvg-logo','logo','cover','poster','poster-url','cover-url'], descricao:['description','plot','overview','tvg-description'], nota:['rating','rating-imdb','imdb-rating','imdb_rating'], ano:['year','release-date','release_date'], identificador:['imdb-id','imdb_id','tmdb-id','tmdb_id','tvg-id']};
  const parts=['#EXTM3U\n'];
  function number(map,key){
   if(!map.has(key))map.set(key,map.size+1);
@@ -31,6 +35,10 @@ file.onchange=async()=>{
  function line(s){
  s=s.trim();
  if(/^#EXTINF:/i.test(s)){
+ const fields=new Map();
+ for(const match of s.matchAll(/([\w-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)) fields.set(match[1].toLowerCase(),match[2]??match[3]??'');
+ totals.todos++;
+ for(const [kind,names] of Object.entries(keys)) if(names.some(name=>fields.get(name)?.trim())) totals[kind]++;
  const group=s.match(/group-title="([^"]*)"/i)?.[1]||'';
  const title=s.slice(s.lastIndexOf(',')+1);
  const label=/s[eé]ries?/i.test(group)?'Séries':/filmes?|movies?/i.test(group)?'Filmes':/\bvod\b/i.test(group)?'VOD':group?'Grupo':'';
@@ -58,6 +66,14 @@ file.onchange=async()=>{
  result.value=samples.size?'#EXTM3U\n'+[...samples].map((s,i)=>s.replace('ITEM',String(i+1)).replace('Exemplo','Exemplo '+(i+1))).join('\n'):'';
  if(count){save.href=URL.createObjectURL(new Blob(parts,{type:'application/octet-stream'}));save.hidden=false}
  statusLine.textContent=samples.size?count+' entradas processadas. '+groups.size+' grupos com nome.' :'Nenhuma entrada EXTINF encontrada.';
+ diagnostic.value='Diagnóstico M3U (contagens, sem valores)\n'+
+  'Entradas EXTINF: '+totals.todos+'\n'+
+  'Com campo de imagem: '+totals.imagens+'\n'+
+  'Com campo de descrição: '+totals.descricao+'\n'+
+  'Com campo de nota: '+totals.nota+'\n'+
+  'Com campo de ano/data: '+totals.ano+'\n'+
+  'Com identificador (inclui tvg-id): '+totals.identificador+'\n'+
+  'A presença de um campo não garante que a imagem seja uma capa de série nem que esteja acessível. Campos não reconhecidos e dados em outras APIs não são verificados.';
  }catch{statusLine.textContent='Não foi possível ler o arquivo. Use um navegador atualizado.'}
  finally{file.value='';file.disabled=false}
 };

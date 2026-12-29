@@ -29,3 +29,5 @@ Após a correção do guia, assembleGithubDebug passou e os testes selecionados 
 Implementada a carga por seção: ao escolher TV ao vivo, o ViewModel de filmes/séries não é criado e a sincronização fica limitada à seção aberta. Filmes e séries mantêm carimbos independentes. O menu lateral segue Meu histórico, TV ao vivo, Filmes, Séries, Biblioteca e Rádio. Os testes direcionados de VOD, menu, login e M3U passaram; falta validar os tempos percebidos no aparelho.
 
 A leitura de capas Xtream foi ampliada para os campos comuns dos painéis (`cover`, `cover_big`, `cover_large`, `stream_icon`). Display & playback oferece ordem do provedor ou alfabética para categorias VOD.
+
+Na importação M3U, a ordem das categorias segue sua primeira aparição na lista. Com TMDB configurado, ao abrir uma série M3U a capa do resultado pode substituir a imagem de um episódio. As opções de ordenação ainda não mudam a ordem dos títulos dentro das categorias. A tela lateral com prévia solicitada pelo usuário não foi implementada. A suíte completa identificou tradução ausente das opções de ordenação em idiomas diferentes de português e inglês; a cobertura desses idiomas precisa ser concluída.

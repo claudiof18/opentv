@@ -796,13 +796,13 @@ class CatalogRepository(
         // 2) TMDB fallback for whatever the provider still left blank — only when the user set a
         //    key, and only while a headline visual field is missing (so it stops re-fetching once
         //    filled). This is the "match Plex" back-fill for posters, backdrops, synopsis and cast.
-        if (tmdb.isConfigured() && (result.backdropUrl == null || result.plot == null || result.cast == null)) {
+        if (tmdb.isConfigured() && (result.posterUrl.isNullOrBlank() || result.rating == null || result.backdropUrl == null || result.plot == null || result.cast == null)) {
             val meta = runCatching {
                 tmdb.movieMeta(VodTitleCleaner.clean(result.name), result.year, result.tmdbId)
             }.getOrNull()
             if (meta != null) {
                 result = result.copy(
-                    posterUrl = result.posterUrl ?: meta.posterUrl,
+                    posterUrl = result.posterUrl?.takeIf { it.isNotBlank() } ?: meta.posterUrl,
                     backdropUrl = result.backdropUrl ?: meta.backdropUrl,
                     plot = result.plot ?: meta.overview,
                     cast = result.cast ?: meta.cast,
@@ -842,13 +842,18 @@ class CatalogRepository(
         }
 
         // 2) TMDB fallback for anything still missing (see [movieDetail]); TMDB has no director for TV.
-        if (tmdb.isConfigured() && (result.backdropUrl == null || result.plot == null || result.cast == null)) {
+        if (tmdb.isConfigured() && (result.posterUrl.isNullOrBlank() || result.rating == null || result.backdropUrl == null || result.plot == null || result.cast == null)) {
             val meta = runCatching {
                 tmdb.seriesMeta(VodTitleCleaner.clean(result.name), result.year, result.tmdbId)
             }.getOrNull()
             if (meta != null) {
                 result = result.copy(
-                    posterUrl = result.posterUrl ?: meta.posterUrl,
+                    // In a mixed M3U this picture belongs to an episode, not necessarily the show.
+                    // Prefer the matched series poster when TMDB supplies one; keep the provider
+                    // picture as a fallback if no poster is available.
+                    posterUrl = if (source?.kind == SourceKind.M3U) {
+                        meta.posterUrl?.takeIf { it.isNotBlank() } ?: result.posterUrl
+                    } else result.posterUrl?.takeIf { it.isNotBlank() } ?: meta.posterUrl,
                     backdropUrl = result.backdropUrl ?: meta.backdropUrl,
                     plot = result.plot ?: meta.overview,
                     cast = result.cast ?: meta.cast,
@@ -1443,7 +1448,7 @@ class CatalogRepository(
 
     /** Stores a playlist's channels and returns how many were kept (switched-off categories aside). */
     private suspend fun storePlaylist(source: Source, channels: List<Channel>, declaredEpgUrl: String?, nowUtcMillis: Long): SyncResult.Success {
-        fun groups(ids: List<String?>, kind: StreamKind) = ids.filterNotNull().distinct().sorted().mapIndexed { i, name ->
+        fun groups(ids: List<String?>, kind: StreamKind) = ids.filterNotNull().distinct().mapIndexed { i, name ->
             Category(id = name, sourceId = source.id, name = name, kind = kind, sortIndex = i)
         }
         val locks = CategoryLocks.of(settings.hiddenCategories.value, settings.playlistMode.value)

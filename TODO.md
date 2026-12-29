@@ -1,5 +1,10 @@
 # Pendências priorizadas
 
+- [ ] Implementar ordenação dos filmes e séries dentro das categorias por nome ou ordem original do provedor, preservando a ordem após atualização.
+- [ ] Implementar e testar tela de detalhes com capa, prévia, descrição e navegação de temporadas e episódios, para controle remoto e toque.
+- [ ] Completar traduções das opções de ordenação para os demais idiomas e repetir a suíte completa.
+- [ ] Validar metadados e capas de séries com o TMDB no aparelho; a busca ocorre ao abrir o detalhe e depende de correspondência correta.
+
 - [x] P0 — Confirmar acesso de escrita, enviar codex/auditoria e conferir o SHA remoto. Manter main intacta.
 - [x] P0 — Obter resultado completo de testGithubDebugUnitTest e montar assembleGithubDebug.
 - [ ] P0 — Confirmar a resposta do XMLTV no aparelho com a conta do provedor, sem enviar o endereço privado.

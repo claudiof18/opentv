@@ -1545,4 +1545,8 @@
     <string name="guide_tap_again">Toque de novo para assistir</string>
     <string name="settings_description_first_title">Mostrar a descrição primeiro</string>
     <string name="settings_description_first_subtitle">Ao tocar em um canal no guia, ou pressionar OK nele, você vê primeiro o que está passando e do que se trata. Toque nele ou pressione OK de novo para assistir.</string>
+    <string name="settings_vod_category_sort_title">Ordem das categorias de filmes e séries</string>
+    <string name="settings_vod_category_sort_note">Escolha a ordem do provedor ou a ordem alfabética para as categorias.</string>
+    <string name="settings_vod_category_sort_provider">Ordem do provedor</string>
+    <string name="settings_vod_category_sort_alphabetical">Ordem alfabética</string>
 </resources>

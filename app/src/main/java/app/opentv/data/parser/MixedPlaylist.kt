@@ -32,6 +32,9 @@ internal class MixedPlaylist {
                 Series(sourceId = c.sourceId, seriesId = id, name = name, categoryId = c.categoryId,
                     posterUrl = c.logoUrl, rating = null, year = null, plot = null)
             }
+            if (shows[id]?.posterUrl.isNullOrBlank() && !c.logoUrl.isNullOrBlank()) {
+                shows[id] = shows.getValue(id).copy(posterUrl = c.logoUrl)
+            }
             val items = episodes.getOrPut(id) { mutableListOf() }
             items.add(Episode(sourceId = c.sourceId, seriesId = id, episodeId = c.streamId,
                 season = match?.groupValues?.get(1)?.toIntOrNull() ?: 1,

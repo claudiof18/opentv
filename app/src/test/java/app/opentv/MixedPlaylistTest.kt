@@ -10,6 +10,7 @@ import androidx.test.core.app.ApplicationProvider
 import app.opentv.core.ServiceLocator
 import app.opentv.data.model.Source
 import app.opentv.data.model.SourceKind
+import app.opentv.data.model.StreamKind
 import app.opentv.data.parser.M3uParser
 import app.opentv.data.parser.MixedPlaylist
 import app.opentv.data.repo.CatalogRepository
@@ -87,6 +88,28 @@ class MixedPlaylistTest {
     }
 
     @Test
+    fun playlistCategoriesKeepFirstAppearanceOrderAfterRefresh() = runBlocking<Unit> {
+        val text = """
+            #EXTM3U
+            #EXTINF:-1 group-title="Zebra",First
+            https://example.invalid/movie/1.mp4
+            #EXTINF:-1 group-title="Alpha",Second
+            https://example.invalid/movie/2.mp4
+        """.trimIndent()
+        val graph = ServiceLocator.get(app)
+        val server = FakeHttpServer { FakeHttpServer.Response(200, text, "audio/x-mpegurl") }
+        try {
+            val draft = Source(name = "Mixed", kind = SourceKind.M3U, url = "${server.url}/sample.m3u")
+            val source = draft.copy(id = graph.database.sources().insert(draft))
+            repeat(2) {
+                graph.catalogRepository.sync(source, 1000L + it)
+                assertThat(graph.catalogRepository.observeCategories(StreamKind.MOVIE).first().map { it.name })
+                    .containsExactly("Zebra", "Alpha").inOrder()
+            }
+        } finally { server.close() }
+    }
+
+    @Test
     fun keepProtectedStreamsAndGroupEpisodes() {
         val entries = M3uParser.parse(sample, 1L).channels
         val mixed = MixedPlaylist()
@@ -97,6 +120,20 @@ class MixedPlaylistTest {
         assertThat(mixed.live).hasSize(2)
         assertThat(mixed.shows).hasSize(1)
         assertThat(mixed.episodes.values.single().map { it.season }).containsExactly(1, 2)
+    }
+
+    @Test
+    fun seriesUsesAnAvailablePosterFromLaterEpisodes() {
+        val playlist = """
+            #EXTM3U
+            #EXTINF:-1 group-title="Shows",Example S01E01
+            https://example.invalid/series/1.mp4
+            #EXTINF:-1 tvg-logo="https://example.invalid/poster.jpg" group-title="Shows",Example S01E02
+            https://example.invalid/series/2.mp4
+        """.trimIndent()
+        val catalog = MixedPlaylist()
+        M3uParser.parse(playlist, 1L).channels.forEach { catalog.add(it, false) }
+        assertThat(catalog.shows.values.single().posterUrl).isEqualTo("https://example.invalid/poster.jpg")
     }
 
     @Test
