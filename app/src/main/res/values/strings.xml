@@ -440,6 +440,10 @@
     <string name="settings_content_live_subtitle">Channels and the TV guide.</string>
     <string name="settings_content_movies_subtitle">The movie library.</string>
     <string name="settings_content_series_subtitle">The series library.</string>
+    <string name="settings_vod_category_sort_title">VOD category order</string>
+    <string name="settings_vod_category_sort_note">Choose whether Movies and Series categories follow the provider or alphabetical order.</string>
+    <string name="settings_vod_category_sort_provider">Provider order</string>
+    <string name="settings_vod_category_sort_alphabetical">Alphabetical order</string>
     <string name="settings_content_refresh">Refresh</string>
     <string name="settings_content_refreshing">Refreshing…</string>
     <string name="settings_section_language">Language</string>

@@ -27,6 +27,8 @@ import kotlinx.serialization.json.Json
  */
 class AppSettings private constructor(context: Context) {
 
+    enum class VodCategorySort { PROVIDER, ALPHABETICAL }
+
     private val prefs =
         context.applicationContext.getSharedPreferences("opentv_settings", Context.MODE_PRIVATE)
 
@@ -482,6 +484,17 @@ class AppSettings private constructor(context: Context) {
     private val _seriesCategoryOrder =
         MutableStateFlow(readStringList(KEY_SERIES_CAT_ORDER))
     val seriesCategoryOrder: StateFlow<List<String>> = _seriesCategoryOrder.asStateFlow()
+
+    private val _vodCategorySort = MutableStateFlow(
+        runCatching { VodCategorySort.valueOf(prefs.getString(KEY_VOD_CATEGORY_SORT, null) ?: "PROVIDER") }
+            .getOrDefault(VodCategorySort.PROVIDER),
+    )
+    val vodCategorySort: StateFlow<VodCategorySort> = _vodCategorySort.asStateFlow()
+
+    fun setVodCategorySort(sort: VodCategorySort) {
+        prefs.edit().putString(KEY_VOD_CATEGORY_SORT, sort.name).apply()
+        _vodCategorySort.value = sort
+    }
 
     fun setUserHiddenLiveCategories(keys: Set<String>) {
         prefs.edit().putStringSet(KEY_USER_HIDDEN_LIVE_CATS, keys).apply()
@@ -1486,6 +1499,7 @@ class AppSettings private constructor(context: Context) {
         private const val KEY_MOVIE_CAT_ORDER = "movie_cat_order"
         private const val KEY_USER_HIDDEN_SERIES_CATS = "user_hidden_series_cats"
         private const val KEY_SERIES_CAT_ORDER = "series_cat_order"
+        private const val KEY_VOD_CATEGORY_SORT = "vod_category_sort"
         private const val KEY_ACTIVE_PROFILE = "active_profile_id"
         private const val KEY_RESUME_LAST = "resume_last_channel"
         private const val KEY_START_ON_FAVOURITES = "start_on_favourites"

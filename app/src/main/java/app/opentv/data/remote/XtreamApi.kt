@@ -217,7 +217,8 @@ class XtreamApi(
                 seriesId = seriesId,
                 name = name,
                 categoryId = obj["category_id"].asStringOrNull,
-                posterUrl = obj["cover"].asStringOrNull?.takeIf { it.isNotBlank() },
+                posterUrl = listOf("cover", "cover_big", "cover_large", "stream_icon")
+                    .firstNotNullOfOrNull { obj[it].asStringOrNull?.takeIf(String::isNotBlank) },
                 rating = obj["rating"].asDoubleOrNull,
                 year = obj["year"].asIntOrNull ?: obj["releaseDate"].asStringOrNull?.take(4)?.toIntOrNull(),
                 plot = obj["plot"].asStringOrNull,

@@ -129,6 +129,7 @@ fun AppSettingsScreen(
     val liveEnabled by settings.liveEnabled.collectAsState()
     val moviesEnabled by settings.moviesEnabled.collectAsState()
     val seriesEnabled by settings.seriesEnabled.collectAsState()
+    val vodCategorySort by settings.vodCategorySort.collectAsState()
     var languageExpanded by remember { mutableStateOf(false) }
     val languageLabel = if (language.isBlank()) {
         stringResource(R.string.settings_language_system)
@@ -338,6 +339,16 @@ fun AppSettingsScreen(
                 Icon(Icons.Filled.Folder, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
                 Text(stringResource(R.string.settings_manage_categories_button))
+            }
+            Spacer(Modifier.height(12.dp))
+            Text(stringResource(R.string.settings_vod_category_sort_title), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.settings_vod_category_sort_note), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            AppSettings.VodCategorySort.entries.forEach { option ->
+                ThemeOption(
+                    if (option == AppSettings.VodCategorySort.PROVIDER) stringResource(R.string.settings_vod_category_sort_provider)
+                    else stringResource(R.string.settings_vod_category_sort_alphabetical),
+                    vodCategorySort == option,
+                ) { settings.setVodCategorySort(option) }
             }
         }
 

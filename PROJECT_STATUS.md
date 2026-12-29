@@ -27,3 +27,5 @@ Após a correção do guia, assembleGithubDebug passou e os testes selecionados 
 ## Carga sob demanda e menu
 
 Implementada a carga por seção: ao escolher TV ao vivo, o ViewModel de filmes/séries não é criado e a sincronização fica limitada à seção aberta. Filmes e séries mantêm carimbos independentes. O menu lateral segue Meu histórico, TV ao vivo, Filmes, Séries, Biblioteca e Rádio. Os testes direcionados de VOD, menu, login e M3U passaram; falta validar os tempos percebidos no aparelho.
+
+A leitura de capas Xtream foi ampliada para os campos comuns dos painéis (`cover`, `cover_big`, `cover_large`, `stream_icon`). Display & playback oferece ordem do provedor ou alfabética para categorias VOD.

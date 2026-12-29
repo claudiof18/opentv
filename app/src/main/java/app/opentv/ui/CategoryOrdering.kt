@@ -51,7 +51,12 @@ internal fun sortLiveCategories(
     return groups.sortedBy { orderMap[it.orderKey] ?: orderMap[it.formerOrderKey] ?: (Int.MAX_VALUE / 2) }
 }
 
-internal fun sortVodCategories(categories: List<Category>, order: List<String>): List<Category> {
+internal fun sortVodCategories(
+    categories: List<Category>,
+    order: List<String>,
+    mode: AppSettings.VodCategorySort = AppSettings.VodCategorySort.PROVIDER,
+): List<Category> {
+    if (mode == AppSettings.VodCategorySort.ALPHABETICAL) return categories.sortedBy { it.name.lowercase() }
     if (order.isEmpty()) return categories
     val orderMap = order.withIndex().associate { it.value to it.index }
     return categories.sortedWith(

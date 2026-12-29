@@ -1493,12 +1493,13 @@ class VodViewModel(app: Application) : AndroidViewModel(app) {
             movieChoices,
             settings.userHiddenMovieCategories,
             settings.movieCategoryOrder,
-        ) { raw, choices, hidden, order ->
+            settings.vodCategorySort,
+        ) { raw, choices, hidden, order, sort ->
             choices?.addon?.let { return@combine listsOf(it, StreamKind.MOVIE, AddonKind.MOVIES) }
             val sourceId = choices?.provider
             val scoped = if (sourceId == null) raw else raw.filter { it.sourceId == sourceId }
             val visible = scoped.filterNot { isVodCategoryHidden(it, hidden) }
-            sortVodCategories(visible, order)
+            sortVodCategories(visible, order, sort)
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     val seriesCategories: StateFlow<List<Category>> =
@@ -1507,12 +1508,13 @@ class VodViewModel(app: Application) : AndroidViewModel(app) {
             seriesChoices,
             settings.userHiddenSeriesCategories,
             settings.seriesCategoryOrder,
-        ) { raw, choices, hidden, order ->
+            settings.vodCategorySort,
+        ) { raw, choices, hidden, order, sort ->
             choices?.addon?.let { return@combine listsOf(it, StreamKind.SERIES, AddonKind.SHOWS) }
             val sourceId = choices?.provider
             val scoped = if (sourceId == null) raw else raw.filter { it.sourceId == sourceId }
             val visible = scoped.filterNot { isVodCategoryHidden(it, hidden) }
-            sortVodCategories(visible, order)
+            sortVodCategories(visible, order, sort)
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     /** An add-on's lists stand where a provider has its categories. A single one is all there is anyway. */

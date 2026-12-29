@@ -9,6 +9,7 @@
 
 - O guia escolhe o foco em uma passagem, sem criar duas listas intermediárias.
 - A carga de filmes e séries ocorre somente quando a seção é aberta; o menu lateral foi reordenado para Meu histórico, TV ao vivo, Filmes, Séries e Biblioteca.
+- Capas de séries Xtream aceitam `cover`, `cover_big` e `cover_large`; categorias VOD podem seguir o provedor ou ordem alfabética em Display & playback.
 - O botão de copiar do site recupera o texto original após cliques repetidos.
 - Adicionados testes de navegação e de navegador, instruções de continuidade e correção da API exigida para compilar. Normalizadas as quebras de linha do gradlew.bat no índice Git.
 
