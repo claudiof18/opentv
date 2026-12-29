@@ -28,6 +28,7 @@ import app.opentv.data.model.SourceKind
 import app.opentv.data.model.StreamKind
 import app.opentv.data.parser.ChannelNameNormalizer
 import app.opentv.data.parser.M3uParser
+import app.opentv.data.parser.MixedPlaylist
 import app.opentv.data.parser.RadioMarks
 import app.opentv.data.parser.VodTitleCleaner
 import app.opentv.data.remote.AddressLogin
@@ -1096,7 +1097,7 @@ class CatalogRepository(
         // Live is gated here (not in syncLive) so onboarding's direct syncLive still loads channels.
         // Already-synced rows are left untouched: turning a type back on and refreshing restores it.
         val live =
-            if (settings.liveEnabled.value && source.syncLive) syncLive(source, nowUtcMillis)
+            if ((settings.liveEnabled.value && source.syncLive) || source.kind == SourceKind.M3U) syncLive(source, nowUtcMillis)
             else SyncResult.Success(0, 0, 0)
         // A provider that turned the login down for live TV won't take it for films either. A media
         // server's live TV is a part of its own, and films don't have to wait for it.
@@ -1427,8 +1428,7 @@ class CatalogRepository(
             )
         }
 
-        val stored = storePlaylist(source, parsed.channels, parsed.declaredEpgUrl, nowUtcMillis)
-        return SyncResult.Success(stored, 0, 0)
+        return storePlaylist(source, parsed.channels, parsed.declaredEpgUrl, nowUtcMillis)
     }
 
     /**
@@ -1442,27 +1442,37 @@ class CatalogRepository(
         }
 
     /** Stores a playlist's channels and returns how many were kept (switched-off categories aside). */
-    private suspend fun storePlaylist(source: Source, channels: List<Channel>, declaredEpgUrl: String?, nowUtcMillis: Long): Int {
-        // Synthesise categories from group-title so the UI has something to group by.
-        val categories = channels
-            .mapNotNull { it.categoryId }
-            .distinct()
-            .sorted()
-            .mapIndexed { index, name ->
-                Category(
-                    id = name,
-                    sourceId = source.id,
-                    name = name,
-                    kind = StreamKind.LIVE,
-                    sortIndex = index,
-                )
-            }
+    private suspend fun storePlaylist(source: Source, channels: List<Channel>, declaredEpgUrl: String?, nowUtcMillis: Long): SyncResult.Success {
+        fun groups(ids: List<String?>, kind: StreamKind) = ids.filterNotNull().distinct().sorted().mapIndexed { i, name ->
+            Category(id = name, sourceId = source.id, name = name, kind = kind, sortIndex = i)
+        }
+        val locks = CategoryLocks.of(settings.hiddenCategories.value, settings.playlistMode.value)
+        val rules = ViewerRules(settings.offCategories.value, locks, settings.lockedChannels.value)
+            .over(groups(channels.map { it.categoryId }, StreamKind.LIVE))
+        val customized = channelDao.customizedStreams(source.id).toHashSet()
+        val mixed = MixedPlaylist()
+        for (channel in channels) {
+            mixed.add(channel, channel.streamId in customized || !rules.shows(channel))
+        }
+        val categories = groups(mixed.live.map { it.categoryId }, StreamKind.LIVE)
+        val films = mixed.films
+        val shows = mixed.shows.values.toList()
+        if (source.syncMovies && settings.moviesEnabled.value && films.isNotEmpty()) {
+            categoryDao.upsertAll(groups(films.map { it.categoryId }, StreamKind.MOVIE))
+            movieDao.store(source.id, films)
+        }
+        if (source.syncSeries && settings.seriesEnabled.value && shows.isNotEmpty()) {
+            categoryDao.upsertAll(groups(shows.map { it.categoryId }, StreamKind.SERIES))
+            seriesDao.store(source.id, shows)
+            for ((id, items) in mixed.episodes) episodeDao.store(source.id, id, items)
+        }
 
         // If the playlist declared its own guide URL and the user did not set one, adopt it.
         if (source.epgUrl.isNullOrBlank() && !declaredEpgUrl.isNullOrBlank()) {
             sourceDao.update(source.copy(epgUrl = declaredEpgUrl))
         }
-        return storeLive(source, categories, channels, nowUtcMillis)
+        val stored = storeLive(source, categories, mixed.live, nowUtcMillis)
+        return SyncResult.Success(stored, films.size, shows.size)
     }
 
     /**

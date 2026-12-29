@@ -1470,7 +1470,13 @@ class VodViewModel(app: Application) : AndroidViewModel(app) {
     private fun choicesOf(kind: StreamKind, addonKind: AddonKind): StateFlow<VodChoices?> =
         combine(graph.sourceRepository.observeAll(), graph.addons.all, selectedVodSource) { sources, addons, chosen ->
             VodChoices(
-                providers = sources.filter { it.offers(kind) },
+                providers = sources.filter { source ->
+                    source.offers(kind) || (source.enabled && source.kind == SourceKind.M3U && when (kind) {
+                        StreamKind.MOVIE -> source.syncMovies && graph.catalogRepository.movieCount(source.id) > 0
+                        StreamKind.SERIES -> source.syncSeries && graph.catalogRepository.seriesCount(source.id) > 0
+                        else -> false
+                    })
+                },
                 addons = addons.filter { it.lists(addonKind).isNotEmpty() || it.searchable(addonKind).isNotEmpty() },
                 chosen = chosen,
             )

@@ -589,6 +589,9 @@ interface ChannelDao {
 
     @Query("SELECT * FROM channels WHERE sourceId = :sourceId")
     suspend fun userStateForSource(sourceId: Long): List<Channel>
+
+    @Query("SELECT streamId FROM channels WHERE sourceId = :sourceId AND (hidden OR favourite OR customName IS NOT NULL OR epgOverrideId IS NOT NULL)")
+    suspend fun customizedStreams(sourceId: Long): List<String>
 }
 
 @Dao
