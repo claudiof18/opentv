@@ -201,6 +201,20 @@ class CompactGuideTest {
 
     @Test
     @Config(qualifiers = TELEVISION)
+    fun `entering side menu selects current tab while history stays first`() {
+        launch(AppMode.TV, compact = true)
+        app.press(KEYCODE_DPAD_LEFT, KEYCODE_DPAD_LEFT)
+        assertThat(app.focused).isEqualTo("Live TV")
+        app.press(KEYCODE_DPAD_UP)
+        assertThat(app.focused).isEqualTo("My Views")
+        app.press(KEYCODE_DPAD_DOWN)
+        assertThat(app.focused).isEqualTo("Live TV")
+        app.press(KEYCODE_DPAD_DOWN)
+        assertThat(app.focused).isEqualTo("Movies")
+    }
+
+    @Test
+    @Config(qualifiers = TELEVISION)
     fun `the other pages keep the side menu in sight`() {
         launch(AppMode.TV, compact = true)
         app.press(KEYCODE_DPAD_LEFT, KEYCODE_DPAD_LEFT)

@@ -1488,4 +1488,17 @@
     <string name="guide_tap_again">برای پخش، یک بار دیگر ضربه بزنید</string>
     <string name="settings_description_first_title">ابتدا نمایش توضیحات</string>
     <string name="settings_description_first_subtitle">وقتی در راهنما روی کانالی ضربه می‌زنید یا روی آن OK را می‌زنید، ابتدا می‌بینید چه برنامه‌ای در حال پخش است و درباره چیست. برای پخش، یک بار دیگر ضربه بزنید یا OK را بزنید.</string>
+    <string name="settings_vod_category_sort_title">ترتیب فیلم‌ها و سریال‌ها</string>
+    <string name="settings_vod_category_sort_note">دسته‌ها و عنوان‌ها را بر اساس ارائه‌دهنده یا الفبا مرتب کنید.</string>
+    <string name="settings_vod_category_sort_provider">ترتیب ارائه‌دهنده</string>
+    <string name="settings_vod_category_sort_alphabetical">ترتیب الفبایی</string>
+    <string name="settings_vod_preview_title">پیش‌نمایش فیلم و سریال</string>
+    <string name="settings_vod_preview_subtitle">پیش‌نمایش بی‌صدا را در صفحه جزئیات پخش می‌کند. از یک اتصال ارائه‌دهنده استفاده می‌کند.</string>
+    <string name="settings_m3u_metadata_title">جزئیات فهرست M3U</string>
+    <string name="settings_m3u_metadata_note">دریافت اختیاری پوستر، امتیاز و توضیحات از ارائه‌دهنده فهرست.</string>
+    <string name="settings_m3u_metadata_source">دریافت جزئیات از ارائه‌دهنده این فهرست</string>
+    <string name="settings_m3u_metadata_unavailable">یک نشانی سازگار و یکتای ارائه‌دهنده در این فهرست پیدا نشد.</string>
+    <string name="settings_m3u_metadata_confirm_title">دسترسی به فهرست ارائه‌دهنده مجاز شود؟</string>
+    <string name="settings_m3u_metadata_confirm_body">برای %1$s، برنامه OpenTV اطلاعات ورود فهرست را برای دریافت کاتالوگ به %2$s می‌فرستد. تغییر مسیر دنبال نمی‌شود. فقط اگر به این نشانی اعتماد دارید، اجازه دهید.</string>
+    <string name="settings_m3u_metadata_enable">اجازه</string>
 </resources>

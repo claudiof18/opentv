@@ -1564,4 +1564,17 @@
     <string name="guide_tap_again">انقر مرة أخرى للتشغيل</string>
     <string name="settings_description_first_title">عرض الوصف أولًا</string>
     <string name="settings_description_first_subtitle">عند النقر على قناة في الدليل أو الضغط على OK عليها، ترى أولًا ما يُعرض الآن وما موضوعه. انقر عليها أو اضغط OK مرة أخرى لتشغيلها.</string>
+    <string name="settings_vod_category_sort_title">ترتيب الأفلام والمسلسلات</string>
+    <string name="settings_vod_category_sort_note">ترتيب الفئات والعناوين حسب المصدر أو أبجدياً.</string>
+    <string name="settings_vod_category_sort_provider">ترتيب المصدر</string>
+    <string name="settings_vod_category_sort_alphabetical">ترتيب أبجدي</string>
+    <string name="settings_vod_preview_title">معاينة الأفلام والمسلسلات</string>
+    <string name="settings_vod_preview_subtitle">تشغيل معاينة صامتة في صفحة التفاصيل. تستخدم اتصالاً بالمزود.</string>
+    <string name="settings_m3u_metadata_title">تفاصيل قائمة M3U</string>
+    <string name="settings_m3u_metadata_note">يمكن طلب الملصقات والتقييمات والأوصاف من مزود القائمة.</string>
+    <string name="settings_m3u_metadata_source">طلب التفاصيل من مزود هذه القائمة</string>
+    <string name="settings_m3u_metadata_unavailable">لم يتم العثور على عنوان مزود متوافق واحد في هذه القائمة.</string>
+    <string name="settings_m3u_metadata_confirm_title">السماح بالوصول إلى كتالوج المزود؟</string>
+    <string name="settings_m3u_metadata_confirm_body">بالنسبة إلى %1$s، سيرسل OpenTV بيانات اعتماد القائمة إلى %2$s لطلب الكتالوج. لن يتبع عمليات إعادة التوجيه. فعّل هذا فقط إذا كنت تثق بالعنوان.</string>
+    <string name="settings_m3u_metadata_enable">السماح</string>
 </resources>

@@ -155,6 +155,37 @@ class ClosedTitlesTest {
         assertThat(library.observeFavouriteMovies().first().letters()).isEqualTo("B")
     }
 
+    @Test
+    fun `shortcut favourites respect hidden categories and selected provider`() = runBlocking<Unit> {
+        db.movies().setFavourite(db.movies().byStreamUrl("http://1.example/B")!!.id, true)
+        db.movies().setFavourite(db.movies().byStreamUrl("http://2.example/D")!!.id, true)
+        db.series().setFavourite(db.series().byProviderId(1, "B")!!.id, true)
+        db.series().setFavourite(db.series().byProviderId(2, "D")!!.id, true)
+        settings.toggleCategoryHidden(StreamKind.MOVIE, "1:2")
+        settings.toggleCategoryHidden(StreamKind.SERIES, "1:2")
+        assertThat(library.openFavouriteMovies(null).first().letters()).isEqualTo("D")
+        assertThat(library.openFavouriteSeries(null).first().showLetters()).isEqualTo("D")
+        assertThat(library.openFavouriteMovies(1).first()).isEmpty()
+        assertThat(library.openFavouriteSeries(1).first()).isEmpty()
+    }
+
+    @Test
+    fun `recent shortcut excludes unknown dates and ambiguous legacy series dates`() = runBlocking<Unit> {
+        val withDate = db.movies().byStreamUrl("http://1.example/A")!!
+        db.movies().upsertAll(listOf(withDate.copy(addedMillis = 100)))
+        assertThat(library.confirmedRecentMovies(null).first().letters()).isEqualTo("A")
+        assertThat(library.confirmedRecentMovies(2).first()).isEmpty()
+
+        val legacyXtream = db.series().byProviderId(1, "A")!!
+        db.series().upsertAll(listOf(legacyXtream.copy(addedMillis = 100)))
+        db.sources().insert(Source(id = 3, name = "Local", kind = SourceKind.JELLYFIN, url = "http://example.invalid"))
+        db.series().upsertAll(listOf(show(3, "1", "F").copy(addedMillis = 200)))
+        assertThat(library.confirmedRecentSeries(null).first().showLetters()).isEqualTo("F")
+        assertThat(library.confirmedRecentSeries(1).first()).isEmpty()
+        settings.toggleCategoryHidden(StreamKind.SERIES, "1:2")
+        assertThat(library.openSeriesSample(1).first().showLetters()).isEqualTo("A")
+    }
+
     /** Someone who only wants their own language hides hundreds, more than a question can have parts on an older Android. */
     @Test
     fun `any number of categories can be hidden`() = runBlocking<Unit> {

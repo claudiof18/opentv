@@ -89,6 +89,7 @@ class DatabaseMigrationTest {
         OpenTvDatabase.MIGRATION_17_18,
         OpenTvDatabase.MIGRATION_18_19,
         OpenTvDatabase.MIGRATION_19_20,
+        OpenTvDatabase.MIGRATION_20_21,
     )
 
     /** A v2 database with the things a user would miss if the upgrade wiped them. */
@@ -322,6 +323,24 @@ class DatabaseMigrationTest {
             listOf("1", "0", "0", "Guide download failed (HTTP 404).", "5"),
             listOf("0", "0", "0", "", "5"),
         ).inOrder()
+        db.close()
+    }
+
+    @Test
+    fun `catalogue ordering migration keeps existing titles and favourites`() {
+        helper.createDatabase(databaseName, 20).apply {
+            execSQL("INSERT INTO movies (id, sourceId, streamId, name, streamUrl, favourite, addedMillis) VALUES (3, 1, 'm', 'Film', 'https://example.invalid/m', 1, 42)")
+            execSQL("INSERT INTO series (id, sourceId, seriesId, name, favourite, addedMillis) VALUES (4, 1, 's', 'Show', 1, 43)")
+            close()
+        }
+        val db = helper.runMigrationsAndValidate(databaseName, 21, true, OpenTvDatabase.MIGRATION_20_21)
+        for ((table, id) in listOf("movies" to 3, "series" to 4)) {
+            db.query("SELECT favourite, providerOrder FROM $table WHERE id = $id").use {
+                assertThat(it.moveToFirst()).isTrue()
+                assertThat(it.getInt(0)).isEqualTo(1)
+                assertThat(it.isNull(1)).isTrue()
+            }
+        }
         db.close()
     }
 }

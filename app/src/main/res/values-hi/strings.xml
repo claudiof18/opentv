@@ -1488,4 +1488,17 @@
     <string name="guide_tap_again">चलाने के लिए फिर से टैप करें</string>
     <string name="settings_description_first_title">पहले विवरण दिखाएं</string>
     <string name="settings_description_first_subtitle">जब आप गाइड में किसी चैनल पर टैप करते हैं या OK दबाते हैं, तो पहले दिखता है कि क्या चल रहा है और वह किस बारे में है। चैनल चलाने के लिए फिर से टैप करें या OK दबाएं।</string>
+    <string name="settings_vod_category_sort_title">फ़िल्मों और सीरीज़ का क्रम</string>
+    <string name="settings_vod_category_sort_note">श्रेणियों और शीर्षकों को प्रदाता के क्रम या वर्णमाला क्रम में रखें।</string>
+    <string name="settings_vod_category_sort_provider">प्रदाता का क्रम</string>
+    <string name="settings_vod_category_sort_alphabetical">वर्णमाला क्रम</string>
+    <string name="settings_vod_preview_title">फ़िल्म और सीरीज़ का पूर्वावलोकन</string>
+    <string name="settings_vod_preview_subtitle">विवरण स्क्रीन पर मौन पूर्वावलोकन चलाता है। यह प्रदाता के कनेक्शन का उपयोग करता है।</string>
+    <string name="settings_m3u_metadata_title">M3U कैटलॉग विवरण</string>
+    <string name="settings_m3u_metadata_note">सूची के प्रदाता से पोस्टर, रेटिंग और विवरण वैकल्पिक रूप से प्राप्त करें।</string>
+    <string name="settings_m3u_metadata_source">इस सूची के प्रदाता से विवरण लें</string>
+    <string name="settings_m3u_metadata_unavailable">इस सूची में प्रदाता का एक संगत पता नहीं मिला।</string>
+    <string name="settings_m3u_metadata_confirm_title">प्रदाता के कैटलॉग की अनुमति दें?</string>
+    <string name="settings_m3u_metadata_confirm_body">%1$s के लिए OpenTV कैटलॉग माँगने हेतु सूची की लॉगिन जानकारी %2$s को भेजेगा। रीडायरेक्ट का पालन नहीं होगा। केवल विश्वसनीय पते को अनुमति दें।</string>
+    <string name="settings_m3u_metadata_enable">अनुमति दें</string>
 </resources>

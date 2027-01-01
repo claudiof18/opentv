@@ -30,7 +30,7 @@ internal class MixedPlaylist {
             val id = "m3u:${group.length}:$group:${name.lowercase()}"
             shows.getOrPut(id) {
                 Series(sourceId = c.sourceId, seriesId = id, name = name, categoryId = c.categoryId,
-                    posterUrl = c.logoUrl, rating = null, year = null, plot = null)
+                    posterUrl = c.logoUrl, rating = null, year = null, plot = null, providerOrder = c.sortIndex)
             }
             if (shows[id]?.posterUrl.isNullOrBlank() && !c.logoUrl.isNullOrBlank()) {
                 shows[id] = shows.getValue(id).copy(posterUrl = c.logoUrl)
@@ -43,7 +43,7 @@ internal class MixedPlaylist {
         } else if ("/movie/" in path || (video.containsMatchIn(path) && movieGroup.containsMatchIn(group))) {
             films.add(Movie(sourceId = c.sourceId, streamId = c.streamId, name = c.name, categoryId = c.categoryId,
                 posterUrl = c.logoUrl, rating = null, year = null, plot = null, durationSeconds = null,
-                containerExtension = null, streamUrl = c.streamUrl))
+                containerExtension = null, streamUrl = c.streamUrl, providerOrder = c.sortIndex))
         } else {
             live.add(c)
         }

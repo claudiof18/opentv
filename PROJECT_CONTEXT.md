@@ -20,8 +20,10 @@ O manifesto desativa o backup automático e aceita HTTP para provedores legados.
 
 O proprietário usa M3U. Antes, MainScreen abria a primeira aba e CatalogRepository.storePlaylist registrava todos os grupos como LIVE. A escolha inicial em MainScreen reutiliza os rótulos traduzidos e as abas. O importador MixedPlaylist separa entradas antes da normalização de canais. Caminhos /live/, rádio, replay e itens protegidos mantêm prioridade. Os marcadores S01E02 e 1x02 têm precedência sobre /movie/. Séries ficam agrupadas pelo nome base dentro do grupo e da fonte. O mesmo título em grupos diferentes pode representar versões diferentes.
 
-A classificação faz parte da leitura da playlist. SourceKind.hasVod continua indicando uma API de catálogo separada. Nunca chamar a API Xtream para obter episódios de M3U. O cadastro de uma fonte existente requer atualização para classificar as entradas. Não compartilhar arquivos, logs com endereços, credenciais ou bancos pessoais. O utilitário local tools/amostra-m3u.html emite somente formatos genéricos. Ele não permite testar a transmissão.
+A classificação faz parte da leitura da playlist. SourceKind.hasVod continua indicando uma API de catálogo separada. Com consentimento explícito por origem, uma fonte M3U pode adicionar o catálogo Xtream em IDs separados; apenas séries dessa API (`panel:`) buscam seus episódios na API. Episódios da própria lista continuam locais. O cadastro de uma fonte existente requer atualização para classificar as entradas. Não compartilhar arquivos, logs com endereços, credenciais ou bancos pessoais. O utilitário local tools/amostra-m3u.html emite somente formatos genéricos. Ele não permite testar a transmissão.
 
 ## Carga por seção
 
 `OpenTvApp` não cria o ViewModel de VOD no primeiro desenho. A tela escolhida cria o carregamento correspondente (`MOVIE` ou `SERIES`) e os carimbos de sincronização são mantidos por tipo, evitando leitura de catálogos não selecionados. A ordem do rail é definida por `railTabs` em `MainScreen.kt`.
+
+O banco v21 acrescenta a posição do título no provedor. A consulta opcional ao painel M3U exige confirmação do esquema, host e porta e não segue redirecionamentos. A prévia VOD é silenciosa e desligada por padrão. Sua validação com provedor real e controle remoto permanece necessária.

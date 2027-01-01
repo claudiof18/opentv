@@ -421,6 +421,7 @@ fun MainScreen(
             onOpenSettings = onOpenSettings,
             onOpenProfiles = onOpenProfiles,
             activeProfileName = activeProfileName,
+            isTelevision = isTelevision,
             // The way to the radio's bar from anywhere: a long guide or category list never lets go
             // of DOWN. Asked when DOWN is pressed, as the bar comes and goes.
             belowRail = { if (graph.radio.state.value != null) radioBarFocus else FocusRequester.Default },
@@ -586,6 +587,7 @@ private fun NavRail(
     onOpenSettings: () -> Unit,
     onOpenProfiles: () -> Unit,
     activeProfileName: String,
+    isTelevision: Boolean,
     belowRail: () -> FocusRequester,
     /** Gives the highlight to the tab that is open. */
     currentTab: FocusRequester,
@@ -593,6 +595,12 @@ private fun NavRail(
 ) {
     // Expand whenever focus is anywhere inside the rail; collapse back to icons when it leaves.
     var expanded by remember { mutableStateOf(false) }
+    var railEntry by remember { mutableStateOf(0) }
+    LaunchedEffect(railEntry) {
+        // Radio may temporarily transfer focus to the rail while its list restores a removed
+        // station. Do not steal focus from that restoration.
+        if (railEntry > 0 && isTelevision && current != Tab.RADIO) runCatching { currentTab.requestFocus() }
+    }
     val neighbour = LocalNavRailNeighbour.current
     val width by animateDpAsState(
         targetValue = when {
@@ -625,7 +633,10 @@ private fun NavRail(
             .wrapContentWidth(Alignment.End, unbounded = true)
             .width(maxOf(width, RAIL_COLLAPSED))
             .focusGroup()
-            .onFocusChanged { expanded = it.hasFocus }
+            .onFocusChanged {
+                if (it.hasFocus && !expanded && isTelevision) railEntry++
+                expanded = it.hasFocus
+            }
             // Keep the rail clear of the screen edges. The system-bar inset covers phones/tablets;
             // the larger bottom margin covers TV overscan, which the system reports nothing for.
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top))

@@ -136,7 +136,8 @@ class RightToLeftTest {
         val asEverywhere = walk("en", layout, turned = false)
         // It does go somewhere: a programme, the categories, the side menu, the video.
         val places = listOf("Bulletins", "My Views", "Watch") + if (layout == ChannelLayout.GRID) listOf("Nets 1") else emptyList()
-        for (place in places) assertThat(asEverywhere.any { place in it }).isTrue()
+        for (place in places) com.google.common.truth.Truth.assertWithMessage("%s in %s", place, asEverywhere)
+            .that(asEverywhere.any { place in it }).isTrue()
         assertThat(walk("ar", layout, turned = true)).isEqualTo(asEverywhere)
     }
 
@@ -189,7 +190,7 @@ class RightToLeftTest {
         val ROUND = listOf(
             KEYCODE_DPAD_DOWN, KEYCODE_DPAD_RIGHT, KEYCODE_DPAD_RIGHT, KEYCODE_DPAD_DOWN, KEYCODE_DPAD_LEFT, KEYCODE_DPAD_LEFT,
             KEYCODE_DPAD_LEFT, KEYCODE_DPAD_UP, KEYCODE_DPAD_RIGHT,
-            KEYCODE_DPAD_LEFT, KEYCODE_DPAD_LEFT, KEYCODE_DPAD_DOWN, KEYCODE_DPAD_RIGHT, KEYCODE_DPAD_RIGHT,
+            KEYCODE_DPAD_LEFT, KEYCODE_DPAD_LEFT, KEYCODE_DPAD_UP, KEYCODE_DPAD_RIGHT, KEYCODE_DPAD_RIGHT,
             KEYCODE_DPAD_UP, KEYCODE_DPAD_UP, KEYCODE_DPAD_UP, KEYCODE_DPAD_LEFT, KEYCODE_DPAD_LEFT, KEYCODE_DPAD_LEFT, KEYCODE_DPAD_RIGHT,
         )
 

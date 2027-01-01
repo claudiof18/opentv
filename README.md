@@ -14,6 +14,10 @@ Depois de cadastrar a fonte, escolha **TV ao vivo**, **Filmes** ou **Séries**. 
 
 Filmes e Séries são carregados sob demanda: abrir TV ao vivo não baixa os dois catálogos VOD em segundo plano. O menu lateral exibe Meu histórico, TV ao vivo, Filmes, Séries e Biblioteca (Rádio, quando disponível).
 
+Em **Configurações → Exibição e reprodução**, é possível escolher a ordem de categorias e títulos e habilitar a prévia silenciosa. Para uma lista M3U de um provedor compatível, a seção de detalhes de catálogo oferece acesso opcional após confirmar o endereço; essa opção envia as credenciais da lista ao endereço confirmado. O catálogo adicional é obtido ao abrir Filmes ou Séries.
+
+Os atalhos de favoritos e adicionados recentemente ficam junto às categorias de filmes e séries. O atalho de recentes usa somente datas de inclusão identificadas com segurança; séries de fontes Xtream e M3U podem não aparecer nele se só houver data de atualização.
+
 Para uma lista já cadastrada, atualize a fonte nas configurações. O nome do grupo sozinho não identifica um vídeo sob demanda. Os caminhos do endereço, o tipo de arquivo e a numeração de episódios ajudam a separar o conteúdo. Entradas incertas continuam na TV. Para relatar um formato, abra [o gerador local](tools/amostra-m3u.html) offline e revise a saída antes de compartilhar. Nunca cole a URL privada em uma issue.
 
 **A free, open-source IPTV player for Android TV, Fire TV, phones and tablets** — now on Google Play, with a companion app for Apple TV, iPhone, iPad and Mac.

@@ -12,7 +12,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.viewModelScope
 import androidx.test.core.app.ApplicationProvider
+import app.opentv.R
 import app.opentv.core.ServiceLocator
+import app.opentv.core.AppSettings
 import app.opentv.data.model.Category
 import app.opentv.data.model.Movie
 import app.opentv.data.model.PlaybackPosition
@@ -84,12 +86,40 @@ class VodRowsTest {
             graph.database.sources().delete(id)
         }
         graph.settings.showAllCategories(StreamKind.MOVIE)
+        graph.settings.setVodCategorySort(AppSettings.VodCategorySort.PROVIDER)
         graph.playbackPositions.deleteForProfile(graph.settings.activeProfileId.value)
         ServiceLocator.resetForTests()
     }
 
     private suspend fun add(name: String, kind: SourceKind): Long =
         graph.database.sources().insert(Source(name = name, kind = kind, url = "http://${name.replace(' ', '-')}.example")).also { added += it }
+
+    @Test
+    fun `category contents switch between provider and alphabetic order`() = runBlocking<Unit> {
+        graph.database.movies().upsertAll(listOf(
+            film(provider, "z").copy(name = "Zulu", providerOrder = 0),
+            film(provider, "a").copy(name = "Alpha", providerOrder = 1),
+        ))
+        graph.database.series().upsertAll(listOf(
+            show(provider, "z").copy(name = "Zulu", providerOrder = 0),
+            show(provider, "a").copy(name = "Alpha", providerOrder = 1),
+        ))
+        vm.selectVodSource(provider)
+        vm.selectMovieCategory("1")
+        vm.selectSeriesCategory("1")
+        watching.launch { vm.movies.collect {} }
+        watching.launch { vm.series.collect {} }
+        graph.settings.setVodCategorySort(AppSettings.VodCategorySort.PROVIDER)
+        screen.until("provider order") {
+            vm.movies.value.filter { it.streamId in setOf("z", "a") }.map { it.streamId } == listOf("z", "a") &&
+                vm.series.value.filter { it.seriesId in setOf("z", "a") }.map { it.seriesId } == listOf("z", "a")
+        }
+        graph.settings.setVodCategorySort(AppSettings.VodCategorySort.ALPHABETICAL)
+        screen.until("alphabetic order") {
+            vm.movies.value.filter { it.streamId in setOf("z", "a") }.map { it.streamId } == listOf("a", "z") &&
+                vm.series.value.filter { it.seriesId in setOf("z", "a") }.map { it.seriesId } == listOf("a", "z")
+        }
+    }
 
     @Test
     fun shelvesWaitForTheSelectedScreen() {
@@ -101,6 +131,37 @@ class VodRowsTest {
         screen.until("only show genres") { vm.seriesGenreRows.value.isNotEmpty() }
         assertThat(vm.movieGenreRows.value).isEmpty()
         assertThat(vm.recommendedMovies.value).isEmpty()
+    }
+
+    @Test
+    fun `phone picker opens favourites and recent lists for the selected provider`() = runBlocking<Unit> {
+        screen.show { Movies() }
+        screen.press("Category: All")
+        screen.until("shortcuts in the picker") { "Favourites" in screen.texts() && "Recently added" in screen.texts() }
+        screen.press("Favourites")
+        screen.until("empty favourites") { screen.activity.getString(R.string.addon_empty_list) in screen.texts() }
+        val film = graph.database.movies().all().single { it.streamId == "s1" }
+        graph.database.movies().setFavourite(film.id, true)
+        screen.until("favourite is shown") { "Film s1" in screen.texts() }
+        vm.selectVodSource(provider)
+        screen.until("other provider has no favourite") { screen.activity.getString(R.string.addon_empty_list) in screen.texts() }
+        screen.press("Category: Favourites")
+        screen.press("Recently added")
+        screen.until("the provider's recently added movies") { "Film p1" in screen.texts() && "Film p2" in screen.texts() }
+        assertThat(screen.texts()).doesNotContain("Film s1")
+    }
+
+    @Test
+    @Config(qualifiers = "w960dp-h540dp-land-television-hdpi")
+    fun `television rail exposes the shortcuts without selecting a provider`() {
+        screen.show {
+            MoviesScreen(onOpenMovie = {}, onResume = { _, _, _ -> }, onOpenSearch = {},
+                hasSources = false, isSyncing = false, isTelevision = true, viewModel = vm)
+        }
+        screen.until("shortcuts in the rail") { "Favourites" in screen.texts() && "Recently added" in screen.texts() }
+        screen.press("Favourites")
+        screen.until("empty favourites") { screen.activity.getString(R.string.addon_empty_list) in screen.texts() }
+        assertThat(vm.selectedVodSource.value).isNull()
     }
 
     @Test

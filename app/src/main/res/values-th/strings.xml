@@ -1469,4 +1469,17 @@
     <string name="guide_tap_again">แตะอีกครั้งเพื่อเล่น</string>
     <string name="settings_description_first_title">แสดงคำอธิบายก่อน</string>
     <string name="settings_description_first_subtitle">เมื่อแตะช่องในผังรายการ หรือกด OK ที่ช่องนั้น คุณจะเห็นก่อนว่ากำลังฉายอะไรและเกี่ยวกับอะไร แตะหรือกด OK อีกครั้งเพื่อเล่น</string>
+    <string name="settings_vod_category_sort_title">ลำดับภาพยนตร์และซีรีส์</string>
+    <string name="settings_vod_category_sort_note">เรียงหมวดหมู่และชื่อเรื่องตามผู้ให้บริการหรือตามตัวอักษร</string>
+    <string name="settings_vod_category_sort_provider">ลำดับผู้ให้บริการ</string>
+    <string name="settings_vod_category_sort_alphabetical">ลำดับตัวอักษร</string>
+    <string name="settings_vod_preview_title">ตัวอย่างภาพยนตร์และซีรีส์</string>
+    <string name="settings_vod_preview_subtitle">เล่นตัวอย่างแบบไม่มีเสียงในหน้ารายละเอียด โดยใช้การเชื่อมต่อของผู้ให้บริการ</string>
+    <string name="settings_m3u_metadata_title">รายละเอียดแคตตาล็อก M3U</string>
+    <string name="settings_m3u_metadata_note">เลือกรับภาพปก คะแนน และคำอธิบายจากผู้ให้บริการรายการ</string>
+    <string name="settings_m3u_metadata_source">ขอรายละเอียดจากผู้ให้บริการรายการนี้</string>
+    <string name="settings_m3u_metadata_unavailable">ไม่พบที่อยู่ผู้ให้บริการที่รองรับและระบุได้แน่ชัดในรายการนี้</string>
+    <string name="settings_m3u_metadata_confirm_title">อนุญาตให้เข้าถึงแคตตาล็อกของผู้ให้บริการหรือไม่</string>
+    <string name="settings_m3u_metadata_confirm_body">สำหรับ %1$s OpenTV จะส่งข้อมูลเข้าสู่ระบบของรายการไปยัง %2$s เพื่อขอแคตตาล็อก โดยจะไม่ติดตามการเปลี่ยนเส้นทาง เปิดใช้เฉพาะเมื่อคุณเชื่อถือที่อยู่นี้</string>
+    <string name="settings_m3u_metadata_enable">อนุญาต</string>
 </resources>

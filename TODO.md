@@ -1,8 +1,10 @@
 # Pendências priorizadas
 
-- [ ] Implementar ordenação dos filmes e séries dentro das categorias por nome ou ordem original do provedor, preservando a ordem após atualização.
-- [ ] Implementar e testar tela de detalhes com capa, prévia, descrição e navegação de temporadas e episódios, para controle remoto e toque.
-- [ ] Completar traduções das opções de ordenação para os demais idiomas e repetir a suíte completa.
+- [ ] Validar no aparelho o catálogo opcional Xtream da fonte M3U, com reprodução, favoritos e falhas de conexão.
+- [ ] Investigar uma forma confiável de identificar séries adicionadas recentemente em provedores Xtream/M3U, sem confundir data de atualização com inclusão.
+
+- [ ] Validar ordenação e tela larga de detalhes com controle remoto e toque no aparelho.
+- [ ] Confirmar resultado da suíte completa após os últimos ajustes.
 - [ ] Validar metadados e capas de séries com o TMDB no aparelho; a busca ocorre ao abrir o detalhe e depende de correspondência correta.
 
 - [x] P0 — Confirmar acesso de escrita, enviar codex/auditoria e conferir o SHA remoto. Manter main intacta.

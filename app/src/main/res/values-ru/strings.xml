@@ -1525,4 +1525,17 @@
     <string name="guide_tap_again">Коснитесь ещё раз, чтобы смотреть</string>
     <string name="settings_description_first_title">Сначала показывать описание</string>
     <string name="settings_description_first_subtitle">Если коснуться канала в телегиде или нажать на нём OK, сначала будет видно, что идёт в эфире и о чём передача. Чтобы смотреть, коснитесь канала или нажмите OK ещё раз.</string>
+    <string name="settings_vod_category_sort_title">Порядок фильмов и сериалов</string>
+    <string name="settings_vod_category_sort_note">Сортировка категорий и названий по порядку провайдера или по алфавиту.</string>
+    <string name="settings_vod_category_sort_provider">Порядок провайдера</string>
+    <string name="settings_vod_category_sort_alphabetical">По алфавиту</string>
+    <string name="settings_vod_preview_title">Предпросмотр фильмов и сериалов</string>
+    <string name="settings_vod_preview_subtitle">Воспроизводит немой предпросмотр на странице сведений. Использует подключение к провайдеру.</string>
+    <string name="settings_m3u_metadata_title">Сведения каталога M3U</string>
+    <string name="settings_m3u_metadata_note">При желании получайте обложки, оценки и описания от поставщика списка.</string>
+    <string name="settings_m3u_metadata_source">Запрашивать сведения у поставщика этого списка</string>
+    <string name="settings_m3u_metadata_unavailable">В списке не найден единственный совместимый адрес поставщика.</string>
+    <string name="settings_m3u_metadata_confirm_title">Разрешить доступ к каталогу поставщика?</string>
+    <string name="settings_m3u_metadata_confirm_body">Для %1$s OpenTV отправит данные для входа из списка на %2$s для запроса каталога. Перенаправления не выполняются. Включайте только если доверяете адресу.</string>
+    <string name="settings_m3u_metadata_enable">Разрешить</string>
 </resources>

@@ -1488,4 +1488,17 @@
     <string name="guide_tap_again">A lejátszáshoz koppintson újra</string>
     <string name="settings_description_first_title">Először a leírás megjelenítése</string>
     <string name="settings_description_first_subtitle">Ha a műsorújságban egy csatornára koppint, vagy megnyomja rajta az OK gombot, először azt látja, mi megy éppen, és miről szól. A lejátszáshoz koppintson rá, vagy nyomja meg az OK gombot még egyszer.</string>
+    <string name="settings_vod_category_sort_title">Filmek és sorozatok sorrendje</string>
+    <string name="settings_vod_category_sort_note">Kategóriák és címek rendezése szolgáltató szerint vagy ábécérendben.</string>
+    <string name="settings_vod_category_sort_provider">Szolgáltató szerinti sorrend</string>
+    <string name="settings_vod_category_sort_alphabetical">Ábécérend</string>
+    <string name="settings_vod_preview_title">Filmek és sorozatok előnézete</string>
+    <string name="settings_vod_preview_subtitle">Néma előnézetet játszik le a részletek képernyőn. A szolgáltató egyik kapcsolatát használja.</string>
+    <string name="settings_m3u_metadata_title">M3U-katalógus adatai</string>
+    <string name="settings_m3u_metadata_note">A borítók, értékelések és leírások opcionálisan lekérhetők a lista szolgáltatójától.</string>
+    <string name="settings_m3u_metadata_source">Adatok kérése a lista szolgáltatójától</string>
+    <string name="settings_m3u_metadata_unavailable">Nem található egyetlen kompatibilis szolgáltatói cím a listában.</string>
+    <string name="settings_m3u_metadata_confirm_title">Engedélyezi a szolgáltatói katalógus elérését?</string>
+    <string name="settings_m3u_metadata_confirm_body">A(z) %1$s esetén az OpenTV elküldi a lista belépési adatait a(z) %2$s címre a katalógus lekéréséhez. Az átirányításokat nem követi. Csak megbízható cím esetén engedélyezze.</string>
+    <string name="settings_m3u_metadata_enable">Engedélyezés</string>
 </resources>

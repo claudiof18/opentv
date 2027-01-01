@@ -75,6 +75,12 @@ internal fun prefersVodCategoryPicker(isTelevision: Boolean): Boolean =
 /** The key a category is selected by, unique across providers. */
 internal fun Category.browseKey(): String = "$sourceId:$id"
 
+/** Built-in lists are separate from provider categories and never choose a source. */
+internal enum class VodSpecial(val label: Int) {
+    FAVOURITES(R.string.my_view_favourites),
+    RECENT(R.string.vod_recently_added),
+}
+
 /**
  * The name a category goes by in the rail and the picker: with every provider showing and more
  * than one of them, the provider's name in front, since two providers often both have "Action".
@@ -115,13 +121,16 @@ internal fun VodCategoryPickerLayout(
     onSelectAll: () -> Unit,
     onSelectCategory: (Category) -> Unit,
     onChoose: (Long?) -> Unit,
+    selectedSpecial: VodSpecial?,
+    onSelectSpecial: (VodSpecial) -> Unit,
     content: @Composable (Modifier) -> Unit,
 ) {
     val sources = choices.providers
     val selectedSource = choices.provider
     var pickerOpen by rememberSaveable { mutableStateOf(false) }
     val current = categories.firstOrNull { it.browseKey() == selectedCategory }
-    val currentLabel = current?.let { categoryLabel(it, sources, selectedSource) } ?: allLabel
+    val currentLabel = selectedSpecial?.let { stringResource(it.label) }
+        ?: current?.let { categoryLabel(it, sources, selectedSource) } ?: allLabel
 
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
@@ -144,7 +153,7 @@ internal fun VodCategoryPickerLayout(
                 if (choices.addon == null || categories.isNotEmpty()) {
                     CategoryButton(
                         label = stringResource(R.string.vod_category_button, currentLabel),
-                        selected = current != null,
+                        selected = current != null || selectedSpecial != null,
                         onClick = { pickerOpen = true },
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
                     )
@@ -168,6 +177,12 @@ internal fun VodCategoryPickerLayout(
                 onSelectCategory = {
                     pickerOpen = false
                     onSelectCategory(it)
+                },
+                selectedSpecial = selectedSpecial,
+                showSpecials = choices.addon == null,
+                onSelectSpecial = {
+                    pickerOpen = false
+                    onSelectSpecial(it)
                 },
             )
         }
@@ -251,6 +266,9 @@ private fun VodCategoryPicker(
     onDismiss: () -> Unit,
     onSelectAll: () -> Unit,
     onSelectCategory: (Category) -> Unit,
+    selectedSpecial: VodSpecial?,
+    showSpecials: Boolean,
+    onSelectSpecial: (VodSpecial) -> Unit,
 ) {
     BackHandler(onBack = onDismiss)
     // Typing in the filter box brings the keyboard up; it goes with the list.
@@ -289,14 +307,16 @@ private fun VodCategoryPicker(
             }
             val shown = remember(labelled, query) { filterCategories(labelled, query) }
             val filtering = query.isNotBlank()
+            val specials = if (showSpecials) VodSpecial.entries.map { it to stringResource(it.label) } else emptyList()
+            val shownSpecials = specials.filter { (_, label) -> !filtering || SearchFold.matches(label, query.trim()) }
             // Open at the chosen category, not at the top of a long list.
             val startIndex = remember {
                 val i = labelled.indexOfFirst { it.first.browseKey() == selectedCategory }
-                if (i < 0) 0 else i + 1
+                if (i < 0) 0 else i + 1 + specials.size
             }
             val listState = rememberLazyListState(initialFirstVisibleItemIndex = (startIndex - 2).coerceAtLeast(0))
 
-            if (filtering && shown.isEmpty()) {
+            if (filtering && shown.isEmpty() && shownSpecials.isEmpty()) {
                 Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
                     Text(
                         stringResource(R.string.vod_category_none_match),
@@ -311,8 +331,11 @@ private fun VodCategoryPicker(
             ) {
                 if (!filtering) {
                     item(key = "all") {
-                        PickerEntry(allLabel, selected = selectedCategory == null, onClick = onSelectAll)
+                        PickerEntry(allLabel, selected = selectedCategory == null && selectedSpecial == null, onClick = onSelectAll)
                     }
+                }
+                items(shownSpecials, key = { "shortcut:${it.first}" }) { (shortcut, label) ->
+                    PickerEntry(label, selected = selectedSpecial == shortcut) { onSelectSpecial(shortcut) }
                 }
                 items(shown, key = { it.first.browseKey() }) { (category, label) ->
                     PickerEntry(label, selected = category.browseKey() == selectedCategory) {

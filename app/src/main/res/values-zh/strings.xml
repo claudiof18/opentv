@@ -1469,4 +1469,17 @@
     <string name="guide_tap_again">再次点按即可播放</string>
     <string name="settings_description_first_title">先显示节目简介</string>
     <string name="settings_description_first_subtitle">在节目单中点按频道，或在频道上按 OK 时，会先显示正在播出的节目及其简介。再次点按或再按一次 OK 即可播放。</string>
+    <string name="settings_vod_category_sort_title">电影和剧集排序</string>
+    <string name="settings_vod_category_sort_note">按提供商顺序或字母顺序排列分类和标题。</string>
+    <string name="settings_vod_category_sort_provider">提供商顺序</string>
+    <string name="settings_vod_category_sort_alphabetical">字母顺序</string>
+    <string name="settings_vod_preview_title">电影和剧集预览</string>
+    <string name="settings_vod_preview_subtitle">在详情页面播放静音预览。这会使用一个服务商连接。</string>
+    <string name="settings_m3u_metadata_title">M3U 目录详情</string>
+    <string name="settings_m3u_metadata_note">可选地从列表提供商获取海报、评分和简介。</string>
+    <string name="settings_m3u_metadata_source">从此列表的提供商获取详情</string>
+    <string name="settings_m3u_metadata_unavailable">列表中未找到唯一兼容的提供商地址。</string>
+    <string name="settings_m3u_metadata_confirm_title">允许访问提供商目录？</string>
+    <string name="settings_m3u_metadata_confirm_body">对于 %1$s，OpenTV 会将列表凭据发送至 %2$s 以请求目录，且不会跟随重定向。仅在信任此地址时启用。</string>
+    <string name="settings_m3u_metadata_enable">允许</string>
 </resources>

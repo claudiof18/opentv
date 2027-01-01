@@ -2,6 +2,10 @@
 
 ## Não publicado — claudiof18
 
+- Adicionada integração opcional com catálogo compatível do provedor de M3U, com confirmação por origem e proteção contra redirecionamentos de credenciais.
+- Ordem de títulos por provedor ou alfabética, com migração do banco, e tela larga de detalhes com prévia silenciosa opcional e episódios por temporada.
+- Atalhos de favoritos e adicionados recentemente nas telas de filmes e séries, limitando os recentes a datas de inclusão confiáveis.
+
 - Preservada a ordem de categorias encontrada na lista M3U e melhorado o aproveitamento de capas de séries via TMDB na tela de detalhes.
 
 - Corrigido o caminho do XMLTV em playlists get.php com autenticação. Adicionados os guias brasileiros BR1 e BR2, desligados por padrão.

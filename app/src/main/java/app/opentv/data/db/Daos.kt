@@ -1082,6 +1082,9 @@ interface ProgrammeDao {
 
 @Dao
 interface MovieDao {
+    @Query("SELECT streamUrl FROM movies WHERE sourceId = :sourceId LIMIT 50")
+    suspend fun sampleUrls(sourceId: Long): List<String>
+
     @Query(
         """SELECT id, genre, rating FROM movies
         WHERE $MOVIES_OPEN AND (:sourceId IS NULL OR sourceId = :sourceId)
@@ -1101,6 +1104,13 @@ interface MovieDao {
 
     @Query("SELECT * FROM movies WHERE favourite = 1 AND $MOVIES_ON ORDER BY name")
     fun observeFavourites(): Flow<List<Movie>>
+
+    /** Category shortcuts must honour hidden categories and the selected provider. */
+    @Query("SELECT * FROM movies WHERE favourite = 1 AND $MOVIES_OPEN AND (:sourceId IS NULL OR sourceId = :sourceId) ORDER BY name COLLATE NOCASE, id")
+    fun observeOpenFavourites(sourceId: Long?, closed: String): Flow<List<Movie>>
+
+    @Query("SELECT * FROM movies WHERE $MOVIES_OPEN AND addedMillis > 0 AND (:sourceId IS NULL OR sourceId = :sourceId) ORDER BY addedMillis DESC, id DESC LIMIT :limit")
+    fun observeConfirmedRecent(sourceId: Long?, closed: String, limit: Int): Flow<List<Movie>>
 
     @Query("SELECT * FROM movies WHERE name LIKE '%' || :query || '%' AND $MOVIES_ON ORDER BY name LIMIT :limit")
     fun search(query: String, limit: Int = 200): Flow<List<Movie>>
@@ -1380,6 +1390,16 @@ interface SeriesDao {
     @Query("SELECT * FROM series WHERE favourite = 1 ORDER BY name")
     fun observeFavourites(): Flow<List<Series>>
 
+    @Query("SELECT * FROM series WHERE favourite = 1 AND $SERIES_OPEN AND (:sourceId IS NULL OR sourceId = :sourceId) ORDER BY name COLLATE NOCASE, id")
+    fun observeOpenFavourites(sourceId: Long?, closed: String): Flow<List<Series>>
+
+    // Xtream series used last_modified in addedMillis historically, so those dates cannot prove addition.
+    @Query("SELECT * FROM series WHERE $SERIES_OPEN AND addedMillis > 0 AND (:sourceId IS NULL OR sourceId = :sourceId) AND sourceId IN (SELECT id FROM sources WHERE kind IN ('JELLYFIN', 'EMBY', 'PLEX', 'STALKER')) ORDER BY addedMillis DESC, id DESC LIMIT :limit")
+    fun observeConfirmedRecent(sourceId: Long?, closed: String, limit: Int): Flow<List<Series>>
+
+    @Query("SELECT * FROM series WHERE $SERIES_OPEN AND (:sourceId IS NULL OR sourceId = :sourceId) ORDER BY providerOrder IS NULL, providerOrder, name COLLATE NOCASE LIMIT :limit")
+    fun observeOpenSample(sourceId: Long?, closed: String, limit: Int): Flow<List<Series>>
+
     /** Every show on show. See [MovieDao.names]. */
     @Query("SELECT sourceId, seriesId, name, year, imdbId, tmdbId FROM series WHERE $SERIES_ON")
     suspend fun names(): List<SeriesName>
@@ -1452,6 +1472,9 @@ interface SeriesDao {
 
 @Dao
 interface EpisodeDao {
+    @Query("SELECT streamUrl FROM episodes WHERE sourceId = :sourceId LIMIT 50")
+    suspend fun sampleUrls(sourceId: Long): List<String>
+
     @Query("SELECT * FROM episodes WHERE sourceId = :sourceId AND seriesId = :seriesId ORDER BY season, episodeNumber")
     fun observeForSeries(sourceId: Long, seriesId: String): Flow<List<Episode>>
 

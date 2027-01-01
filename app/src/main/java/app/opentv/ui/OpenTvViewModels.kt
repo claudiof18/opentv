@@ -1528,7 +1528,12 @@ class VodViewModel(app: Application) : AndroidViewModel(app) {
         category to sourceId
     }.flatMapLatest { (category, sourceId) ->
         if (category == null) flowOf(emptyList())
-        else graph.catalogRepository.observeMovies(category, sourceId)
+        else combine(graph.catalogRepository.observeMovies(category, sourceId), settings.vodCategorySort) { titles, order ->
+            when (order) {
+                AppSettings.VodCategorySort.PROVIDER -> titles.sortedBy { it.providerOrder ?: Int.MAX_VALUE }
+                AppSettings.VodCategorySort.ALPHABETICAL -> titles.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.displayTitle })
+            }
+        }
     }
         .stateIn(
             viewModelScope,
@@ -1541,7 +1546,12 @@ class VodViewModel(app: Application) : AndroidViewModel(app) {
         category to sourceId
     }.flatMapLatest { (category, sourceId) ->
         if (category == null) flowOf(emptyList())
-        else graph.catalogRepository.observeSeries(category, sourceId)
+        else combine(graph.catalogRepository.observeSeries(category, sourceId), settings.vodCategorySort) { titles, order ->
+            when (order) {
+                AppSettings.VodCategorySort.PROVIDER -> titles.sortedBy { it.providerOrder ?: Int.MAX_VALUE }
+                AppSettings.VodCategorySort.ALPHABETICAL -> titles.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.displayTitle })
+            }
+        }
     }
         .stateIn(
             viewModelScope,
@@ -1605,6 +1615,31 @@ class VodViewModel(app: Application) : AndroidViewModel(app) {
     val recentlyAddedSeries: StateFlow<List<Series>> =
         selectedVodSource.flatMapLatest { graph.catalogRepository.recentlyAddedSeries(it) }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val shortcutFavouriteMovies: StateFlow<List<Movie>> = selectedVodSource
+        .flatMapLatest { graph.catalogRepository.openFavouriteMovies(it) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val shortcutFavouriteSeries: StateFlow<List<Series>> = selectedVodSource
+        .flatMapLatest { graph.catalogRepository.openFavouriteSeries(it) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val shortcutRecentMovies: StateFlow<List<Movie>> = selectedVodSource
+        .flatMapLatest { graph.catalogRepository.confirmedRecentMovies(it) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val shortcutRecentSeries: StateFlow<List<Series>> = selectedVodSource
+        .flatMapLatest { graph.catalogRepository.confirmedRecentSeries(it) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val openSeriesSample: StateFlow<List<Series>> = selectedVodSource
+        .flatMapLatest { graph.catalogRepository.openSeriesSample(it) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     private val _recommendedMovies = MutableStateFlow<List<Movie>>(emptyList())
     val recommendedMovies: StateFlow<List<Movie>> = _recommendedMovies.asStateFlow()
@@ -1676,6 +1711,7 @@ class VodViewModel(app: Application) : AndroidViewModel(app) {
 
     /** When each source was last asked in this run, so one that keeps failing is not asked at every visit. */
     private val vodAsked = mutableMapOf<StreamKind, MutableMap<Long, Long>>()
+    private var lastM3uMetadataSources = settings.m3uMetadataSources.value
     private val vodSync = Mutex()
 
     // Why the last load could not fetch movies / shows, per source, when it could not. A source
@@ -1718,6 +1754,15 @@ class VodViewModel(app: Application) : AndroidViewModel(app) {
     private suspend fun syncVodIfStale(kind: StreamKind, force: Boolean) {
         val now = System.currentTimeMillis()
 
+        val consent = settings.m3uMetadataSources.value
+        if (consent != lastM3uMetadataSources) {
+            val changedIds = (consent union lastM3uMetadataSources).filter {
+                (it in consent) != (it in lastM3uMetadataSources)
+            }.mapNotNull { it.substringBefore('|').toLongOrNull() }.toSet()
+            vodAsked.values.forEach { asked -> changedIds.forEach { asked.remove(it) } }
+            lastM3uMetadataSources = consent
+        }
+
         val sources = try {
             graph.sourceRepository.enabled()
         } catch (e: CancellationException) {
@@ -1734,7 +1779,14 @@ class VodViewModel(app: Application) : AndroidViewModel(app) {
         // was both the multi-minute "Loading movies & shows…" and the bandwidth hog that starved
         // the live preview into buffering. Only sources whose stamp has lapsed are fetched; the
         // stamp is per source so one provider that keeps failing does not drag the others along.
-        val eligible = sources.filter { it.offers(kind) }
+        val eligible = sources.filter { source ->
+            source.offers(kind) || (source.kind == SourceKind.M3U &&
+                when (kind) {
+                    StreamKind.MOVIE -> source.syncMovies && settings.moviesEnabled.value
+                    StreamKind.SERIES -> source.syncSeries && settings.seriesEnabled.value
+                    else -> false
+                } && settings.m3uMetadataSources.value.any { it.startsWith("${source.id}|") })
+        }
         val asked = vodAsked.getOrPut(kind) { mutableMapOf() }
         val due = if (force) eligible else VodSyncPolicy.due(
             eligible, asked, { id -> vodSyncedAt(eligible.first { it.id == id }, kind) }, now,
@@ -1745,6 +1797,17 @@ class VodViewModel(app: Application) : AndroidViewModel(app) {
         val label = if (kind == StreamKind.MOVIE) R.string.vod_loading_movies else R.string.vod_loading_shows
         StatusBus.during(getApplication<Application>().getString(label)) {
             for (source in due) {
+                if (source.kind == SourceKind.M3U) {
+                    // Optional metadata is fetched only for a specifically opted-in source. A
+                    // failure must not claim the existing M3U catalogue itself failed to load.
+                    val enriched = graph.catalogRepository.enrichM3uMetadata(source, kind)
+                    asked[source.id] = now
+                    if (enriched) {
+                        settings.setVodSyncedAtMillis(source.id, kind, now)
+                        loadedHomeFeeds.remove(kind)
+                    }
+                    continue
+                }
                 // Scope this request only. The stored provider switches must stay unchanged.
                 val scoped = source.copy(syncMovies = kind == StreamKind.MOVIE, syncSeries = kind == StreamKind.SERIES)
                 // Never throws; null for a source kind with no VOD here.

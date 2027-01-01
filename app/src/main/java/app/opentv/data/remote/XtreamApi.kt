@@ -160,12 +160,12 @@ class XtreamApi(
             throw e
         }
         var dropped = 0
-        val rows = vodListRows(body, "get_vod_streams").mapNotNull { element ->
-            val obj = element.jsonObjectOrNull ?: return@mapNotNull null.also { dropped++ }
+        val rows = vodListRows(body, "get_vod_streams").mapIndexedNotNull { index, element ->
+            val obj = element.jsonObjectOrNull ?: return@mapIndexedNotNull null.also { dropped++ }
             // A row with no id cannot be played — there is nothing to put in its URL.
             val streamId = (obj["stream_id"] ?: obj["id"]).asStringOrNull
-                ?: return@mapNotNull null.also { dropped++ }
-            val name = obj.titleOrNull() ?: return@mapNotNull null.also { dropped++ }
+                ?: return@mapIndexedNotNull null.also { dropped++ }
+            val name = obj.titleOrNull() ?: return@mapIndexedNotNull null.also { dropped++ }
             val extension = obj["container_extension"].asStringOrNull?.takeIf { it.isNotBlank() }
             Movie(
                 sourceId = source.id,
@@ -179,6 +179,7 @@ class XtreamApi(
                 durationSeconds = obj["duration_secs"].asIntOrNull,
                 containerExtension = extension,
                 streamUrl = vodStreamUrl(source, streamId, extension),
+                providerOrder = index,
                 addedMillis = obj["added"].asLongOrNull?.times(1000) ?: 0L,
                 // Rich metadata is best-effort here: the streams list carries it on some panels
                 // and not others. Whatever is missing is back-filled from get_vod_info on the
@@ -206,12 +207,12 @@ class XtreamApi(
             throw e
         }
         var dropped = 0
-        val rows = vodListRows(body, "get_series").mapNotNull { element ->
-            val obj = element.jsonObjectOrNull ?: return@mapNotNull null.also { dropped++ }
+        val rows = vodListRows(body, "get_series").mapIndexedNotNull { index, element ->
+            val obj = element.jsonObjectOrNull ?: return@mapIndexedNotNull null.also { dropped++ }
             // Most panels say series_id; a few reuse the plain "id" the info call takes.
             val seriesId = (obj["series_id"] ?: obj["id"]).asStringOrNull
-                ?: return@mapNotNull null.also { dropped++ }
-            val name = obj.titleOrNull() ?: return@mapNotNull null.also { dropped++ }
+                ?: return@mapIndexedNotNull null.also { dropped++ }
+            val name = obj.titleOrNull() ?: return@mapIndexedNotNull null.also { dropped++ }
             Series(
                 sourceId = source.id,
                 seriesId = seriesId,
@@ -222,6 +223,7 @@ class XtreamApi(
                 rating = obj["rating"].asDoubleOrNull,
                 year = obj["year"].asIntOrNull ?: obj["releaseDate"].asStringOrNull?.take(4)?.toIntOrNull(),
                 plot = obj["plot"].asStringOrNull,
+                providerOrder = index,
                 addedMillis = obj["last_modified"].asLongOrNull?.times(1000) ?: 0L,
                 // get_series carries most of this inline on the majority of panels; anything
                 // missing is back-filled from get_series_info on the first detail open.

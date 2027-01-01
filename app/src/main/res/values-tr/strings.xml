@@ -1487,4 +1487,17 @@
     <string name="guide_tap_again">Oynatmak için tekrar dokunun</string>
     <string name="settings_description_first_title">Önce açıklamayı göster</string>
     <string name="settings_description_first_subtitle">Rehberde bir kanala dokunduğunuzda veya kanalın üzerindeyken OK\'a bastığınızda önce ne oynadığını ve konusunu görürsünüz. Oynatmak için tekrar dokunun veya OK\'a basın.</string>
+    <string name="settings_vod_category_sort_title">Film ve dizi sıralaması</string>
+    <string name="settings_vod_category_sort_note">Kategorileri ve başlıkları sağlayıcı sırasına veya alfabetik olarak sıralayın.</string>
+    <string name="settings_vod_category_sort_provider">Sağlayıcı sırası</string>
+    <string name="settings_vod_category_sort_alphabetical">Alfabetik sıra</string>
+    <string name="settings_vod_preview_title">Film ve dizi önizlemesi</string>
+    <string name="settings_vod_preview_subtitle">Ayrıntılar ekranında sessiz önizleme oynatır. Sağlayıcı bağlantısı kullanır.</string>
+    <string name="settings_m3u_metadata_title">M3U katalog ayrıntıları</string>
+    <string name="settings_m3u_metadata_note">İsteğe bağlı olarak liste sağlayıcısından afiş, puan ve açıklama alın.</string>
+    <string name="settings_m3u_metadata_source">Bu listenin sağlayıcısından ayrıntıları al</string>
+    <string name="settings_m3u_metadata_unavailable">Listede tek bir uyumlu sağlayıcı adresi bulunamadı.</string>
+    <string name="settings_m3u_metadata_confirm_title">Sağlayıcı kataloğuna erişime izin verilsin mi?</string>
+    <string name="settings_m3u_metadata_confirm_body">%1$s için OpenTV, kataloğu istemek üzere liste kimlik bilgilerini %2$s adresine gönderir. Yönlendirmeler izlenmez. Yalnızca bu adrese güveniyorsanız etkinleştirin.</string>
+    <string name="settings_m3u_metadata_enable">İzin ver</string>
 </resources>

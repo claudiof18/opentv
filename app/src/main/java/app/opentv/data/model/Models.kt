@@ -438,6 +438,8 @@ data class Movie(
     val director: String? = null,
     /** IMDb id (`tt0111161`), when the source gives one. Media servers do; panels rarely. */
     val imdbId: String? = null,
+    /** Position in the most recently fetched provider catalogue, or unknown for older records. */
+    val providerOrder: Int? = null,
 )
 
 @Entity(
@@ -474,6 +476,8 @@ data class Series(
     val tmdbId: String? = null,
     /** IMDb id of the show, when the source gives one. See [Movie.imdbId]. */
     val imdbId: String? = null,
+    /** Position in the most recently fetched provider catalogue, or unknown for older records. */
+    val providerOrder: Int? = null,
 )
 
 @Entity(

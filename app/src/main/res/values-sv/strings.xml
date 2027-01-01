@@ -1487,4 +1487,17 @@
     <string name="guide_tap_again">Tryck igen för att spela</string>
     <string name="settings_description_first_title">Visa beskrivningen först</string>
     <string name="settings_description_first_subtitle">När du trycker på en kanal i guiden, på skärmen eller med OK, ser du först vad som visas och vad det handlar om. Tryck en gång till för att spela kanalen.</string>
+    <string name="settings_vod_category_sort_title">Ordning för filmer och serier</string>
+    <string name="settings_vod_category_sort_note">Sortera kategorier och titlar efter leverantör eller alfabetiskt.</string>
+    <string name="settings_vod_category_sort_provider">Leverantörens ordning</string>
+    <string name="settings_vod_category_sort_alphabetical">Alfabetisk ordning</string>
+    <string name="settings_vod_preview_title">Förhandsvisning av filmer och serier</string>
+    <string name="settings_vod_preview_subtitle">Spelar en ljudlös förhandsvisning på detaljsidan. Använder en anslutning till leverantören.</string>
+    <string name="settings_m3u_metadata_title">M3U-katalogdetaljer</string>
+    <string name="settings_m3u_metadata_note">Hämta valfritt omslag, betyg och beskrivningar från listans leverantör.</string>
+    <string name="settings_m3u_metadata_source">Hämta detaljer från listans leverantör</string>
+    <string name="settings_m3u_metadata_unavailable">Ingen entydig kompatibel leverantörsadress hittades i listan.</string>
+    <string name="settings_m3u_metadata_confirm_title">Tillåt åtkomst till leverantörens katalog?</string>
+    <string name="settings_m3u_metadata_confirm_body">För %1$s skickar OpenTV listans inloggningsuppgifter till %2$s för att hämta katalogen. Omdirigeringar följs inte. Aktivera bara om du litar på adressen.</string>
+    <string name="settings_m3u_metadata_enable">Tillåt</string>
 </resources>

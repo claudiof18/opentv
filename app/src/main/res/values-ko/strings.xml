@@ -1469,4 +1469,17 @@
     <string name="guide_tap_again">한 번 더 탭하면 재생됩니다</string>
     <string name="settings_description_first_title">설명 먼저 표시</string>
     <string name="settings_description_first_subtitle">편성표에서 채널을 탭하거나 OK를 누르면 방송 중인 프로그램과 그 내용이 먼저 표시됩니다. 한 번 더 탭하거나 OK를 누르면 재생됩니다.</string>
+    <string name="settings_vod_category_sort_title">영화 및 시리즈 정렬</string>
+    <string name="settings_vod_category_sort_note">카테고리와 제목을 제공자 순서 또는 가나다순으로 정렬합니다.</string>
+    <string name="settings_vod_category_sort_provider">제공자 순서</string>
+    <string name="settings_vod_category_sort_alphabetical">이름순</string>
+    <string name="settings_vod_preview_title">영화 및 시리즈 미리보기</string>
+    <string name="settings_vod_preview_subtitle">상세 화면에서 소리 없는 미리보기를 재생합니다. 제공업체 연결을 사용합니다.</string>
+    <string name="settings_m3u_metadata_title">M3U 카탈로그 세부 정보</string>
+    <string name="settings_m3u_metadata_note">목록 제공업체에서 포스터, 평점, 설명을 선택적으로 가져옵니다.</string>
+    <string name="settings_m3u_metadata_source">이 목록의 제공업체에서 정보 가져오기</string>
+    <string name="settings_m3u_metadata_unavailable">목록에서 단일 호환 제공업체 주소를 찾을 수 없습니다.</string>
+    <string name="settings_m3u_metadata_confirm_title">제공업체 카탈로그 접근을 허용하시겠습니까?</string>
+    <string name="settings_m3u_metadata_confirm_body">%1$s의 카탈로그를 요청하기 위해 목록 자격 증명을 %2$s에 전송합니다. 리디렉션은 따르지 않습니다. 이 주소를 신뢰하는 경우에만 활성화하세요.</string>
+    <string name="settings_m3u_metadata_enable">허용</string>
 </resources>

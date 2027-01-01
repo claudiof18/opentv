@@ -1526,4 +1526,17 @@
     <string name="guide_tap_again">Ďalším ťuknutím prehráte</string>
     <string name="settings_description_first_title">Najprv zobraziť popis</string>
     <string name="settings_description_first_subtitle">Keď v programe ťuknete na kanál alebo na ňom stlačíte OK, najprv uvidíte, čo sa práve vysiela a o čom to je. Ďalším ťuknutím alebo stlačením OK ho prehráte.</string>
+    <string name="settings_vod_category_sort_title">Poradie filmov a seriálov</string>
+    <string name="settings_vod_category_sort_note">Zoraďte kategórie a tituly podľa poskytovateľa alebo abecedne.</string>
+    <string name="settings_vod_category_sort_provider">Poradie poskytovateľa</string>
+    <string name="settings_vod_category_sort_alphabetical">Abecedne</string>
+    <string name="settings_vod_preview_title">Ukážka filmov a seriálov</string>
+    <string name="settings_vod_preview_subtitle">Prehrá tichú ukážku na stránke podrobností. Používa pripojenie k poskytovateľovi.</string>
+    <string name="settings_m3u_metadata_title">Podrobnosti katalógu M3U</string>
+    <string name="settings_m3u_metadata_note">Voliteľne načítať plagáty, hodnotenia a popisy od poskytovateľa zoznamu.</string>
+    <string name="settings_m3u_metadata_source">Načítať podrobnosti od poskytovateľa tohto zoznamu</string>
+    <string name="settings_m3u_metadata_unavailable">V zozname sa nenašla jediná kompatibilná adresa poskytovateľa.</string>
+    <string name="settings_m3u_metadata_confirm_title">Povoliť prístup ku katalógu poskytovateľa?</string>
+    <string name="settings_m3u_metadata_confirm_body">Pre %1$s aplikácia OpenTV odošle prihlasovacie údaje zoznamu na %2$s a vyžiada katalóg. Presmerovania sa nesledujú. Zapnite iba vtedy, ak adrese dôverujete.</string>
+    <string name="settings_m3u_metadata_enable">Povoliť</string>
 </resources>

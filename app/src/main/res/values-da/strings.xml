@@ -1487,4 +1487,17 @@
     <string name="guide_tap_again">Tryk igen for at afspille</string>
     <string name="settings_description_first_title">Vis beskrivelsen først</string>
     <string name="settings_description_first_subtitle">Når du trykker på en kanal i guiden, på skærmen eller med OK, ser du først, hvad der vises, og hvad det handler om. Tryk en gang til for at afspille kanalen.</string>
+    <string name="settings_vod_category_sort_title">Sortering af film og serier</string>
+    <string name="settings_vod_category_sort_note">Sortér kategorier og titler efter udbyder eller alfabetisk.</string>
+    <string name="settings_vod_category_sort_provider">Udbyderens rækkefølge</string>
+    <string name="settings_vod_category_sort_alphabetical">Alfabetisk</string>
+    <string name="settings_vod_preview_title">Forhåndsvisning af film og serier</string>
+    <string name="settings_vod_preview_subtitle">Afspiller en lydløs forhåndsvisning på detaljesiden. Bruger en forbindelse til udbyderen.</string>
+    <string name="settings_m3u_metadata_title">M3U-katalogoplysninger</string>
+    <string name="settings_m3u_metadata_note">Hent eventuelt plakater, bedømmelser og beskrivelser fra listens udbyder.</string>
+    <string name="settings_m3u_metadata_source">Hent oplysninger fra denne listes udbyder</string>
+    <string name="settings_m3u_metadata_unavailable">Der blev ikke fundet én kompatibel udbyderadresse i listen.</string>
+    <string name="settings_m3u_metadata_confirm_title">Tillad adgang til udbyderens katalog?</string>
+    <string name="settings_m3u_metadata_confirm_body">For %1$s sender OpenTV listens loginoplysninger til %2$s for at hente kataloget. Viderestillinger følges ikke. Tillad kun dette, hvis du stoler på adressen.</string>
+    <string name="settings_m3u_metadata_enable">Tillad</string>
 </resources>

@@ -88,6 +88,32 @@ class MixedPlaylistTest {
     }
 
     @Test
+    fun playlistTitleOrderSurvivesRefreshAndFavourites() = runBlocking<Unit> {
+        val graph = ServiceLocator.get(app)
+        val source = Source(name = "Mixed", kind = SourceKind.M3U, url = "https://example.invalid/playlist")
+            .let { it.copy(id = graph.database.sources().insert(it)) }
+        fun entries(reversed: Boolean): List<app.opentv.data.model.Channel> {
+            val items = listOf(
+                "#EXTINF:-1 group-title=\"Films\",Zulu\nhttps://example.invalid/movie/1.mp4",
+                "#EXTINF:-1 group-title=\"Films\",Alpha\nhttps://example.invalid/movie/2.mp4",
+                "#EXTINF:-1 group-title=\"Shows\",Zulu S01E01\nhttps://example.invalid/series/1.mp4",
+                "#EXTINF:-1 group-title=\"Shows\",Alpha S01E01\nhttps://example.invalid/series/2.mp4",
+            )
+            return M3uParser.parse("#EXTM3U\n" + (if (reversed) items.reversed() else items).joinToString("\n"), source.id).channels
+        }
+        graph.catalogRepository.storePlaylistCopy(source, entries(false), 1000)
+        val before = graph.catalogRepository.allMovies(source.id).single { it.name == "Zulu" }
+        graph.database.movies().setFavourite(before.id, true)
+        graph.catalogRepository.storePlaylistCopy(source, entries(true), 2000)
+        val movies = graph.catalogRepository.allMovies(source.id).sortedBy { it.providerOrder }
+        val shows = graph.catalogRepository.allSeries(source.id).sortedBy { it.providerOrder }
+        assertThat(movies.map { it.name }).containsExactly("Alpha", "Zulu").inOrder()
+        assertThat(shows.map { it.name }).containsExactly("Alpha", "Zulu").inOrder()
+        assertThat(movies.last().id).isEqualTo(before.id)
+        assertThat(movies.last().favourite).isTrue()
+    }
+
+    @Test
     fun playlistCategoriesKeepFirstAppearanceOrderAfterRefresh() = runBlocking<Unit> {
         val text = """
             #EXTM3U

@@ -1488,4 +1488,17 @@
     <string name="guide_tap_again">Докоснете отново, за да гледате</string>
     <string name="settings_description_first_title">Първо показвай описанието</string>
     <string name="settings_description_first_subtitle">Когато докоснете канал в програмата или натиснете OK върху него, първо виждате какво се излъчва и за какво става дума. Докоснете го или натиснете OK още веднъж, за да го гледате.</string>
+    <string name="settings_vod_category_sort_title">Подредба на филми и сериали</string>
+    <string name="settings_vod_category_sort_note">Подредете категориите и заглавията по доставчик или по азбучен ред.</string>
+    <string name="settings_vod_category_sort_provider">По доставчик</string>
+    <string name="settings_vod_category_sort_alphabetical">По азбучен ред</string>
+    <string name="settings_vod_preview_title">Преглед на филми и сериали</string>
+    <string name="settings_vod_preview_subtitle">Пуска безшумен преглед в страницата с подробности. Използва връзка с доставчика.</string>
+    <string name="settings_m3u_metadata_title">Данни за M3U каталога</string>
+    <string name="settings_m3u_metadata_note">По желание получавайте плакати, оценки и описания от доставчика на списъка.</string>
+    <string name="settings_m3u_metadata_source">Получаване на данни от доставчика на този списък</string>
+    <string name="settings_m3u_metadata_unavailable">В този списък не е намерен един съвместим адрес на доставчик.</string>
+    <string name="settings_m3u_metadata_confirm_title">Разрешаване на достъп до каталога на доставчика?</string>
+    <string name="settings_m3u_metadata_confirm_body">За %1$s OpenTV ще изпрати данните за достъп на списъка до %2$s, за да поиска каталога. Пренасочвания няма да се следват. Разрешете това само ако имате доверие на адреса.</string>
+    <string name="settings_m3u_metadata_enable">Разрешаване</string>
 </resources>

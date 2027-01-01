@@ -515,6 +515,27 @@ class CatalogRepository(
     fun recentlyAddedSeries(sourceId: Long? = null, limit: Int = 30): Flow<List<Series>> =
         observeClosedTitles(StreamKind.SERIES).flatMapLatest { seriesDao.observeRecentlyAdded(limit, sourceId, it) }
 
+    @OptIn(ExperimentalCoroutinesApi::class)
+    fun openFavouriteMovies(sourceId: Long?): Flow<List<Movie>> =
+        observeClosedTitles(StreamKind.MOVIE).flatMapLatest { movieDao.observeOpenFavourites(sourceId, it) }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    fun openFavouriteSeries(sourceId: Long?): Flow<List<Series>> =
+        observeClosedTitles(StreamKind.SERIES).flatMapLatest { seriesDao.observeOpenFavourites(sourceId, it) }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    fun confirmedRecentMovies(sourceId: Long?): Flow<List<Movie>> =
+        observeClosedTitles(StreamKind.MOVIE).flatMapLatest { movieDao.observeConfirmedRecent(sourceId, it, 100) }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    fun confirmedRecentSeries(sourceId: Long?): Flow<List<Series>> =
+        observeClosedTitles(StreamKind.SERIES).flatMapLatest { seriesDao.observeConfirmedRecent(sourceId, it, 100) }
+
+    /** Honest fallback for libraries that have no genre or reliable addition dates. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    fun openSeriesSample(sourceId: Long?): Flow<List<Series>> =
+        observeClosedTitles(StreamKind.SERIES).flatMapLatest { seriesDao.observeOpenSample(sourceId, it, 30) }
+
     /** Every movie, newest first, of one provider or (null) of all that are switched on — for a
      *  caller that wants to build its own groupings. */
     suspend fun allMovies(sourceId: Long? = null): List<Movie> = withContext(Dispatchers.IO) { movieDao.shown(sourceId, closedFilms()) }
@@ -776,8 +797,14 @@ class CatalogRepository(
         val source = sourceDao.byId(movie.sourceId)
 
         // 1) Provider back-fill from get_vod_info, for a still-bare row on an Xtream source.
-        if (!result.isEnriched && source?.kind == SourceKind.XTREAM) {
-            val info = runCatching { api.movieInfo(source, result.streamId) }.getOrNull()
+        val moviePanel = if (source?.kind == SourceKind.M3U && result.streamId.startsWith("panel:")) approvedM3uPanel(source) else null
+        if ((result.plot.isNullOrBlank() || result.rating == null || result.cast.isNullOrBlank() || result.genre.isNullOrBlank()) &&
+            (source?.kind == SourceKind.XTREAM || moviePanel != null)) {
+            val info = if (moviePanel != null) try {
+                XtreamApi(http.newBuilder().followRedirects(false).followSslRedirects(false).build())
+                    .movieInfo(moviePanel, panelRemoteId(result.streamId) ?: return@withContext result)
+            } catch (e: CancellationException) { throw e } catch (_: Exception) { null }
+            else runCatching { api.movieInfo(source!!, result.streamId) }.getOrNull()
             if (info != null) {
                 result = result.copy(
                     backdropUrl = result.backdropUrl ?: info.backdropUrl,
@@ -826,8 +853,14 @@ class CatalogRepository(
         val source = sourceDao.byId(series.sourceId)
 
         // 1) Provider back-fill from get_series_info, for a still-bare row on an Xtream source.
-        if (!result.isEnriched && source?.kind == SourceKind.XTREAM) {
-            val info = runCatching { api.seriesInfo(source, result.seriesId) }.getOrNull()
+        val seriesPanel = if (source?.kind == SourceKind.M3U && result.seriesId.startsWith("panel:")) approvedM3uPanel(source) else null
+        if ((result.plot.isNullOrBlank() || result.rating == null || result.cast.isNullOrBlank() || result.genre.isNullOrBlank()) &&
+            (source?.kind == SourceKind.XTREAM || seriesPanel != null)) {
+            val info = if (seriesPanel != null) try {
+                XtreamApi(http.newBuilder().followRedirects(false).followSslRedirects(false).build())
+                    .seriesInfo(seriesPanel, panelRemoteId(result.seriesId) ?: return@withContext result)
+            } catch (e: CancellationException) { throw e } catch (_: Exception) { null }
+            else runCatching { api.seriesInfo(source!!, result.seriesId) }.getOrNull()
             if (info != null) {
                 result = result.copy(
                     backdropUrl = result.backdropUrl ?: info.backdropUrl,
@@ -880,15 +913,6 @@ class CatalogRepository(
     fun collapseVariants(movies: List<Movie>): List<MovieVariantGroup> = collapseMovieVariants(movies)
 
     // -- feed helpers --
-
-    /** A movie counts as "already enriched" once any headline detail field is set, so [movieDetail]
-     *  re-fetches only truly-bare rows. A movie the provider has no metadata for re-fetches each open;
-     *  acceptable, and it self-limits the moment anything comes back. */
-    private val Movie.isEnriched: Boolean
-        get() = backdropUrl != null || cast != null || genre != null || director != null
-
-    private val Series.isEnriched: Boolean
-        get() = backdropUrl != null || cast != null || genre != null
 
     /** Splits a provider genre string ("Action, Thriller" / "Action|Thriller") into clean genres. */
     private fun splitGenres(raw: String?): List<String> =
@@ -1077,6 +1101,26 @@ class CatalogRepository(
 
     /** Series episodes are fetched lazily — panels are slow and most series are never opened. */
     suspend fun ensureEpisodes(source: Source, seriesId: String) {
+        if (source.kind == SourceKind.M3U && seriesId.startsWith("panel:")) {
+            val panel = approvedM3uPanel(source) ?: return
+            try {
+                val direct = XtreamApi(http.newBuilder().followRedirects(false).followSslRedirects(false).build())
+                val remoteId = panelRemoteId(seriesId) ?: return
+                val episodes = direct.episodes(panel, remoteId)
+                    .map {
+                        // Legacy records keep their old episode IDs so existing watch positions survive.
+                        val episodeId = if (seriesId.startsWith("panel:v2:")) panelEpisodeId(seriesId, it.episodeId) else it.episodeId
+                        it.copy(seriesId = seriesId, episodeId = episodeId)
+                    }
+                episodeDao.store(source.id, seriesId, episodes)
+                onEpisodesStored(source.id, seriesId)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                // A network exception can contain the account-bearing address.
+            }
+            return
+        }
         if (!source.kind.hasVod) return
         runCatching {
             when {
@@ -1156,6 +1200,77 @@ class CatalogRepository(
             Log.w(TAG, "VOD sync failed for source ${source.id}", t)
             val failure = describeVodFailure(t)
             VodSyncReport(failure, failure)
+        }
+    }
+
+    /** The candidate host can be displayed for confirmation without exposing the login. */
+    suspend fun m3uMetadataHost(source: Source): String? = withContext(Dispatchers.IO) {
+        val samples = movieDao.sampleUrls(source.id) + episodeDao.sampleUrls(source.id)
+        m3uPanel(source, samples)?.url?.toHttpUrlOrNull()?.let { "${it.scheme}://${it.host}:${it.port}" }
+    }
+
+    private suspend fun approvedM3uPanel(source: Source): Source? {
+        val samples = movieDao.sampleUrls(source.id) + episodeDao.sampleUrls(source.id)
+        val panel = m3uPanel(source, samples) ?: return null
+        val address = panel.url.toHttpUrlOrNull() ?: return null
+        val origin = "${address.scheme}://${address.host}:${address.port}"
+        return panel.takeIf { "${source.id}|$origin" in settings.m3uMetadataSources.value }
+    }
+
+    /** Enrich only titles already in an opted-in M3U, preserving their IDs and episode URLs. */
+    suspend fun enrichM3uMetadata(source: Source, kind: StreamKind): Boolean = withContext(Dispatchers.IO) {
+        val panel = approvedM3uPanel(source) ?: return@withContext false
+        // Never forward account credentials through a redirect, even to a related host.
+        val direct = XtreamApi(http.newBuilder().followRedirects(false).followSslRedirects(false).build())
+        try {
+            when (kind) {
+                StreamKind.MOVIE -> {
+                    val categories = direct.movieCategories(panel)
+                    val downloaded = direct.movies(panel)
+                    val remote = downloaded.associateBy { it.streamId }
+                    categoryDao.upsertAll(categories.map { it.copy(id = "panel:${it.id}") })
+                    val legacy = downloaded.map { "panel:${it.streamId}" }.distinct().chunked(500)
+                        .flatMap { movieDao.byStreamIds(source.id, it) }.associateBy { it.streamId }
+                    movieDao.store(source.id, downloaded.map {
+                        val category = it.categoryId?.let { id -> "panel:$id" }
+                        val old = legacy["panel:${it.streamId}"]
+                        val identity = if (old != null && old.categoryId == category) old.streamId
+                            else panelItemId(it.categoryId, it.streamId)
+                        it.copy(streamId = identity, categoryId = category)
+                    })
+                    val updates = allMovies(source.id).mapNotNull { item ->
+                        val id = item.streamUrl.substringBefore('|').toHttpUrlOrNull()?.pathSegments?.lastOrNull()?.substringBeforeLast('.')
+                        val extra = remote[id] ?: return@mapNotNull null
+                        item.copy(posterUrl = extra.posterUrl ?: item.posterUrl, rating = extra.rating ?: item.rating,
+                            plot = extra.plot ?: item.plot, year = extra.year ?: item.year,
+                            genre = extra.genre ?: item.genre, cast = extra.cast ?: item.cast,
+                            director = extra.director ?: item.director, backdropUrl = extra.backdropUrl ?: item.backdropUrl,
+                            tmdbId = extra.tmdbId ?: item.tmdbId, addedMillis = extra.addedMillis.takeIf { it > 0 } ?: item.addedMillis)
+                    }
+                    movieDao.upsertAll(updates)
+                }
+                StreamKind.SERIES -> {
+                    val categories = direct.seriesCategories(panel)
+                    val downloaded = direct.series(panel)
+                    categoryDao.upsertAll(categories.map { it.copy(id = "panel:${it.id}") })
+                    val legacy = downloaded.map { "panel:${it.seriesId}" }.distinct().chunked(500)
+                        .flatMap { seriesDao.bySeriesIds(source.id, it) }.associateBy { it.seriesId }
+                    seriesDao.store(source.id, downloaded.map {
+                        val category = it.categoryId?.let { id -> "panel:$id" }
+                        val old = legacy["panel:${it.seriesId}"]
+                        val identity = if (old != null && old.categoryId == category) old.seriesId
+                            else panelItemId(it.categoryId, it.seriesId)
+                        it.copy(seriesId = identity, categoryId = category)
+                    })
+                }
+                else -> return@withContext false
+            }
+            true
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            // Do not log network exceptions: they can contain the credential-bearing URL.
+            false
         }
     }
 

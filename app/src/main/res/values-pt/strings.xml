@@ -1488,7 +1488,16 @@
     <string name="settings_description_first_title">Mostrar primeiro a descrição</string>
     <string name="settings_description_first_subtitle">Ao tocar num canal no guia, ou ao premir OK sobre ele, vê primeiro o que está a dar e do que se trata. Toque nele ou prima OK novamente para o ver.</string>
     <string name="settings_vod_category_sort_title">Ordem das categorias de filmes e séries</string>
-    <string name="settings_vod_category_sort_note">Escolha a ordem do fornecedor ou a ordem alfabética para as categorias.</string>
+    <string name="settings_vod_category_sort_note">Ordene categorias e títulos pela ordem do fornecedor ou alfabeticamente.</string>
     <string name="settings_vod_category_sort_provider">Ordem do fornecedor</string>
     <string name="settings_vod_category_sort_alphabetical">Ordem alfabética</string>
+    <string name="settings_vod_preview_title">Pré-visualização de filmes e séries</string>
+    <string name="settings_vod_preview_subtitle">Reproduz uma pré-visualização silenciosa na página de detalhes. Usa uma ligação ao fornecedor.</string>
+    <string name="settings_m3u_metadata_title">Detalhes do catálogo M3U</string>
+    <string name="settings_m3u_metadata_note">Opcionalmente, obtenha capas, classificações e descrições do fornecedor da lista.</string>
+    <string name="settings_m3u_metadata_source">Obter detalhes do fornecedor desta lista</string>
+    <string name="settings_m3u_metadata_unavailable">Não foi encontrado um único endereço de fornecedor compatível nesta lista.</string>
+    <string name="settings_m3u_metadata_confirm_title">Permitir acesso ao catálogo do fornecedor?</string>
+    <string name="settings_m3u_metadata_confirm_body">Para %1$s, o OpenTV enviará as credenciais da lista para %2$s para pedir o catálogo. Os redirecionamentos não serão seguidos. Ative apenas se confiar neste endereço.</string>
+    <string name="settings_m3u_metadata_enable">Permitir</string>
 </resources>

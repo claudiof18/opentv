@@ -1488,4 +1488,17 @@
     <string name="guide_tap_again">Πατήστε ξανά για αναπαραγωγή</string>
     <string name="settings_description_first_title">Πρώτα η περιγραφή</string>
     <string name="settings_description_first_subtitle">Όταν αγγίζετε ένα κανάλι στον οδηγό ή πατάτε OK πάνω του, βλέπετε πρώτα τι παίζει και τι αφορά. Αγγίξτε το ή πατήστε OK ξανά για αναπαραγωγή.</string>
+    <string name="settings_vod_category_sort_title">Σειρά ταινιών και σειρών</string>
+    <string name="settings_vod_category_sort_note">Ταξινόμηση κατηγοριών και τίτλων ανά πάροχο ή αλφαβητικά.</string>
+    <string name="settings_vod_category_sort_provider">Σειρά παρόχου</string>
+    <string name="settings_vod_category_sort_alphabetical">Αλφαβητικά</string>
+    <string name="settings_vod_preview_title">Προεπισκόπηση ταινιών και σειρών</string>
+    <string name="settings_vod_preview_subtitle">Αναπαραγωγή σιωπηλής προεπισκόπησης στη σελίδα λεπτομερειών. Χρησιμοποιεί σύνδεση με τον πάροχο.</string>
+    <string name="settings_m3u_metadata_title">Στοιχεία καταλόγου M3U</string>
+    <string name="settings_m3u_metadata_note">Προαιρετική λήψη αφισών, βαθμολογιών και περιγραφών από τον πάροχο της λίστας.</string>
+    <string name="settings_m3u_metadata_source">Λήψη στοιχείων από τον πάροχο αυτής της λίστας</string>
+    <string name="settings_m3u_metadata_unavailable">Δεν βρέθηκε μία συμβατή διεύθυνση παρόχου στη λίστα.</string>
+    <string name="settings_m3u_metadata_confirm_title">Να επιτραπεί η πρόσβαση στον κατάλογο του παρόχου;</string>
+    <string name="settings_m3u_metadata_confirm_body">Για το %1$s, το OpenTV θα στείλει τα στοιχεία σύνδεσης της λίστας στο %2$s για να ζητήσει τον κατάλογο. Δεν θα ακολουθήσει ανακατευθύνσεις. Επιτρέψτε το μόνο αν εμπιστεύεστε τη διεύθυνση.</string>
+    <string name="settings_m3u_metadata_enable">Να επιτραπεί</string>
 </resources>

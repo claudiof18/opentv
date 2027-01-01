@@ -1525,4 +1525,17 @@
     <string name="guide_tap_again">Dalším klepnutím přehrajete</string>
     <string name="settings_description_first_title">Nejdřív zobrazit popis</string>
     <string name="settings_description_first_subtitle">Když v průvodci klepnete na kanál nebo na něm stisknete OK, nejdřív uvidíte, co se právě vysílá a o čem to je. Dalším klepnutím nebo stisknutím OK ho přehrajete.</string>
+    <string name="settings_vod_category_sort_title">Řazení filmů a seriálů</string>
+    <string name="settings_vod_category_sort_note">Seřadit kategorie a tituly podle poskytovatele nebo abecedně.</string>
+    <string name="settings_vod_category_sort_provider">Podle poskytovatele</string>
+    <string name="settings_vod_category_sort_alphabetical">Abecedně</string>
+    <string name="settings_vod_preview_title">Náhled filmů a seriálů</string>
+    <string name="settings_vod_preview_subtitle">Přehraje tichý náhled na stránce podrobností. Využívá připojení k poskytovateli.</string>
+    <string name="settings_m3u_metadata_title">Podrobnosti katalogu M3U</string>
+    <string name="settings_m3u_metadata_note">Volitelně načítat plakáty, hodnocení a popisy od poskytovatele seznamu.</string>
+    <string name="settings_m3u_metadata_source">Načítat podrobnosti od poskytovatele tohoto seznamu</string>
+    <string name="settings_m3u_metadata_unavailable">V tomto seznamu nebyla nalezena jediná kompatibilní adresa poskytovatele.</string>
+    <string name="settings_m3u_metadata_confirm_title">Povolit přístup ke katalogu poskytovatele?</string>
+    <string name="settings_m3u_metadata_confirm_body">Pro %1$s odešle OpenTV přihlašovací údaje seznamu na adresu %2$s a požádá o katalog. Přesměrování nebude následovat. Povolte pouze tehdy, pokud adrese důvěřujete.</string>
+    <string name="settings_m3u_metadata_enable">Povolit</string>
 </resources>

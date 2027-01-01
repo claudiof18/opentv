@@ -1507,4 +1507,17 @@
     <string name="guide_tap_again">Dodirnite ponovno za gledanje</string>
     <string name="settings_description_first_title">Najprije prikaži opis</string>
     <string name="settings_description_first_subtitle">Kad u vodiču dodirnete kanal ili na njemu pritisnete OK, najprije vidite što je na programu i o čemu je riječ. Dodirnite ga ili pritisnite OK još jednom za gledanje.</string>
+    <string name="settings_vod_category_sort_title">Redoslijed filmova i serija</string>
+    <string name="settings_vod_category_sort_note">Poredaj kategorije i naslove prema pružatelju ili abecedno.</string>
+    <string name="settings_vod_category_sort_provider">Redoslijed pružatelja</string>
+    <string name="settings_vod_category_sort_alphabetical">Abecedno</string>
+    <string name="settings_vod_preview_title">Pretpregled filmova i serija</string>
+    <string name="settings_vod_preview_subtitle">Reproducira tihi pretpregled na zaslonu detalja. Koristi vezu s pružateljem usluge.</string>
+    <string name="settings_m3u_metadata_title">Podaci o M3U katalogu</string>
+    <string name="settings_m3u_metadata_note">Po želji zatražite plakate, ocjene i opise od pružatelja popisa.</string>
+    <string name="settings_m3u_metadata_source">Zatraži podatke od pružatelja ovog popisa</string>
+    <string name="settings_m3u_metadata_unavailable">U popisu nije pronađena jedna kompatibilna adresa pružatelja.</string>
+    <string name="settings_m3u_metadata_confirm_title">Dopustiti pristup katalogu pružatelja?</string>
+    <string name="settings_m3u_metadata_confirm_body">Za %1$s OpenTV će poslati pristupne podatke popisa na %2$s radi dohvaćanja kataloga. Preusmjeravanja se neće slijediti. Dopustite samo ako vjerujete adresi.</string>
+    <string name="settings_m3u_metadata_enable">Dopusti</string>
 </resources>

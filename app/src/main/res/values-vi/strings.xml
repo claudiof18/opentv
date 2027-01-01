@@ -1468,4 +1468,17 @@
     <string name="guide_tap_again">Chạm lần nữa để phát</string>
     <string name="settings_description_first_title">Hiện mô tả trước</string>
     <string name="settings_description_first_subtitle">Khi bạn chạm vào một kênh trong lịch phát, hoặc nhấn OK trên kênh đó, trước tiên bạn sẽ thấy chương trình đang chiếu và nội dung của nó. Chạm hoặc nhấn OK lần nữa để phát kênh.</string>
+    <string name="settings_vod_category_sort_title">Thứ tự phim và sê-ri</string>
+    <string name="settings_vod_category_sort_note">Sắp xếp danh mục và tựa phim theo nhà cung cấp hoặc theo bảng chữ cái.</string>
+    <string name="settings_vod_category_sort_provider">Thứ tự nhà cung cấp</string>
+    <string name="settings_vod_category_sort_alphabetical">Thứ tự bảng chữ cái</string>
+    <string name="settings_vod_preview_title">Xem trước phim và phim bộ</string>
+    <string name="settings_vod_preview_subtitle">Phát bản xem trước không tiếng trên màn hình chi tiết. Sử dụng một kết nối của nhà cung cấp.</string>
+    <string name="settings_m3u_metadata_title">Chi tiết danh mục M3U</string>
+    <string name="settings_m3u_metadata_note">Tùy chọn lấy ảnh bìa, đánh giá và mô tả từ nhà cung cấp danh sách.</string>
+    <string name="settings_m3u_metadata_source">Lấy thông tin từ nhà cung cấp danh sách này</string>
+    <string name="settings_m3u_metadata_unavailable">Không tìm thấy một địa chỉ nhà cung cấp tương thích duy nhất trong danh sách.</string>
+    <string name="settings_m3u_metadata_confirm_title">Cho phép truy cập danh mục của nhà cung cấp?</string>
+    <string name="settings_m3u_metadata_confirm_body">Với %1$s, OpenTV sẽ gửi thông tin đăng nhập của danh sách tới %2$s để yêu cầu danh mục. Ứng dụng không theo chuyển hướng. Chỉ bật nếu bạn tin tưởng địa chỉ này.</string>
+    <string name="settings_m3u_metadata_enable">Cho phép</string>
 </resources>

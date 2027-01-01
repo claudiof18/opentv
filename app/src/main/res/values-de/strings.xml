@@ -1487,4 +1487,17 @@
     <string name="guide_tap_again">Zum Ansehen noch einmal tippen</string>
     <string name="settings_description_first_title">Zuerst die Beschreibung zeigen</string>
     <string name="settings_description_first_subtitle">Wenn du im Guide auf einen Sender tippst oder OK drückst, siehst du zuerst, was läuft und worum es geht. Tippe noch einmal darauf oder drücke noch einmal OK, um ihn anzusehen.</string>
+    <string name="settings_vod_category_sort_title">Reihenfolge von Filmen und Serien</string>
+    <string name="settings_vod_category_sort_note">Kategorien und Titel nach Anbieter oder alphabetisch sortieren.</string>
+    <string name="settings_vod_category_sort_provider">Anbieterreihenfolge</string>
+    <string name="settings_vod_category_sort_alphabetical">Alphabetisch</string>
+    <string name="settings_vod_preview_title">Film- und Serienvorschau</string>
+    <string name="settings_vod_preview_subtitle">Spielt auf der Detailseite eine stumme Vorschau ab. Verwendet eine Verbindung zum Anbieter.</string>
+    <string name="settings_m3u_metadata_title">M3U-Katalogdetails</string>
+    <string name="settings_m3u_metadata_note">Optional Poster, Bewertungen und Beschreibungen vom Listenanbieter abrufen.</string>
+    <string name="settings_m3u_metadata_source">Details vom Anbieter dieser Liste abrufen</string>
+    <string name="settings_m3u_metadata_unavailable">In dieser Liste wurde keine eindeutige kompatible Anbieteradresse gefunden.</string>
+    <string name="settings_m3u_metadata_confirm_title">Zugriff auf den Anbieterkatalog erlauben?</string>
+    <string name="settings_m3u_metadata_confirm_body">Für %1$s sendet OpenTV die Zugangsdaten der Liste an %2$s, um den Katalog abzurufen. Weiterleitungen werden nicht gefolgt. Nur erlauben, wenn Sie dieser Adresse vertrauen.</string>
+    <string name="settings_m3u_metadata_enable">Erlauben</string>
 </resources>

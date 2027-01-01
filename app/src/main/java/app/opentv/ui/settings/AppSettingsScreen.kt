@@ -81,6 +81,8 @@ import app.opentv.core.SizePercent
 import app.opentv.core.SleepTimer
 import app.opentv.core.findActivity
 import app.opentv.data.work.SyncWorker
+import app.opentv.data.model.Source
+import app.opentv.data.model.SourceKind
 import app.opentv.ui.ScreenHeader
 import app.opentv.ui.hasSystemBars
 import app.opentv.ui.player.SoundDelayRow
@@ -123,6 +125,7 @@ fun AppSettingsScreen(
     val externalDefault by settings.externalPlayerDefault.collectAsState()
     val invertChannelKeys by settings.invertChannelKeys.collectAsState()
     val autoFrameRate by settings.autoFrameRate.collectAsState()
+    val vodPreview by settings.vodPreviewEnabled.collectAsState()
     val language by settings.languageTag.collectAsState()
     val uiScalePercent by settings.uiScalePercent.collectAsState()
     val guideScalePercent by settings.guideScalePercent.collectAsState()
@@ -354,6 +357,10 @@ fun AppSettingsScreen(
 
         Spacer(Modifier.height(16.dp))
 
+        M3uMetadataSection(settings)
+
+        Spacer(Modifier.height(16.dp))
+
         SettingsSection(stringResource(R.string.settings_section_language)) {
             Box(Modifier.fillMaxWidth().widthIn(max = 720.dp)) {
                 OutlinedButton(
@@ -536,6 +543,12 @@ fun AppSettingsScreen(
 
         SettingsSection(stringResource(R.string.settings_section_playback)) {
             ToggleRow(
+                title = stringResource(R.string.settings_vod_preview_title),
+                subtitle = stringResource(R.string.settings_vod_preview_subtitle),
+                checked = vodPreview,
+                onToggle = settings::setVodPreviewEnabled,
+            )
+            ToggleRow(
                 title = stringResource(R.string.settings_resume_title),
                 subtitle = stringResource(R.string.settings_resume_subtitle),
                 checked = resumeLast,
@@ -603,6 +616,51 @@ fun AppSettingsScreen(
         Spacer(Modifier.height(16.dp))
 
         SleepTimerSection()
+    }
+}
+
+@Composable
+private fun M3uMetadataSection(settings: AppSettings) {
+    val context = LocalContext.current
+    val graph = remember { ServiceLocator.get(context) }
+    val sources by graph.sourceRepository.observeAll().collectAsState(initial = emptyList())
+    val consent by settings.m3uMetadataSources.collectAsState()
+    val scope = rememberCoroutineScope()
+    var pending by remember { mutableStateOf<Pair<Source, String>?>(null) }
+    val unavailable = stringResource(R.string.settings_m3u_metadata_unavailable)
+    pending?.let { (source, origin) ->
+        AlertDialog(
+            onDismissRequest = { pending = null },
+            title = { Text(stringResource(R.string.settings_m3u_metadata_confirm_title)) },
+            text = { Text(stringResource(R.string.settings_m3u_metadata_confirm_body, source.name, origin)) },
+            confirmButton = { TextButton(onClick = {
+                settings.setM3uMetadataEnabled(source.id, origin, true)
+                pending = null
+            }) { Text(stringResource(R.string.settings_m3u_metadata_enable)) } },
+            dismissButton = { TextButton(onClick = { pending = null }) { Text(stringResource(R.string.common_cancel)) } },
+        )
+    }
+    val playlists = sources.filter { it.kind == SourceKind.M3U }
+    if (playlists.isNotEmpty()) {
+        SettingsSection(stringResource(R.string.settings_m3u_metadata_title)) {
+            Text(stringResource(R.string.settings_m3u_metadata_note), style = MaterialTheme.typography.bodyMedium)
+            playlists.forEach { source ->
+                val checked = consent.any { it.startsWith("${source.id}|") }
+                ToggleRow(
+                    title = source.name,
+                    subtitle = stringResource(R.string.settings_m3u_metadata_source),
+                    checked = checked,
+                    onToggle = { enabled ->
+                        if (!enabled) settings.setM3uMetadataEnabled(source.id, "", false)
+                        else scope.launch {
+                            val origin = graph.catalogRepository.m3uMetadataHost(source)
+                            if (origin == null) Toast.makeText(context, unavailable, Toast.LENGTH_LONG).show()
+                            else pending = source to origin
+                        }
+                    },
+                )
+            }
+        }
     }
 }
 

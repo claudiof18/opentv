@@ -29,6 +29,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -53,6 +54,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -72,11 +74,17 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.media3.ui.PlayerView
+import androidx.media3.common.util.UnstableApi
 import app.opentv.R
 import app.opentv.data.model.DownloadStatus
 import app.opentv.data.model.Episode
@@ -85,6 +93,7 @@ import app.opentv.data.model.PlaybackPosition
 import app.opentv.data.model.Series
 import app.opentv.data.parser.displayTitle
 import app.opentv.player.ExternalPlayer
+import app.opentv.player.PlayerController
 import androidx.compose.runtime.produceState
 import androidx.compose.material.icons.filled.Folder
 import app.opentv.core.AppSettings
@@ -98,6 +107,7 @@ import coil3.compose.AsyncImage
 import androidx.compose.ui.window.Dialog
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.CancellationException
 
 /**
  * A film's cinematic detail page: a backdrop hero with title, meta and Watch/Resume + favourite
@@ -153,9 +163,12 @@ fun MovieDetailScreen(
     // Land focus on the primary action once the page is up, so a d-pad has somewhere to be.
     TakesHighlight(m.id) { playFocus.requestFocus() }
 
+    val compact = isCompactWidth()
     LazyColumn(Modifier.fillMaxSize()) {
         item(key = "header") {
-            DetailBackdrop(title = m.displayTitle, backdropUrl = m.backdropUrl, posterUrl = m.posterUrl, meta = movieMeta(m)) {
+            DetailBackdrop(title = m.displayTitle, backdropUrl = m.backdropUrl, posterUrl = m.posterUrl, meta = movieMeta(m),
+                previewUrl = m.streamUrl, previewMediaKey = "movie:${m.id}", previewSourceId = m.sourceId,
+                wideInfo = { DetailInfo(m.plot, m.cast, m.director, m.genre, onOpenPerson) }) {
                 DetailButton(
                     icon = Icons.Filled.PlayArrow,
                     label = stringResource(if (resumeExists) R.string.vod_resume else R.string.vod_watch_now),
@@ -206,7 +219,7 @@ fun MovieDetailScreen(
                 }
             }
         }
-        item(key = "info") {
+        if (compact) item(key = "info") {
             DetailInfo(
                 plot = m.plot,
                 cast = m.cast,
@@ -318,9 +331,14 @@ fun SeriesDetailScreen(
         )
     }
 
+    val compact = isCompactWidth()
     LazyColumn(Modifier.fillMaxSize()) {
         item(key = "header") {
-            DetailBackdrop(title = s.displayTitle, backdropUrl = s.backdropUrl, posterUrl = s.posterUrl, meta = seriesMeta(s)) {
+            DetailBackdrop(title = s.displayTitle, backdropUrl = s.backdropUrl, posterUrl = s.posterUrl, meta = seriesMeta(s),
+                previewUrl = next?.episode?.streamUrl, previewMediaKey = next?.episode?.let { "ep:${it.id}" },
+                previewSourceId = s.sourceId, previewEpisodes = episodes,
+                onPreviewEpisodePlay = { ep -> onPlayEpisode("ep:${ep.id}", ep.streamUrl, ep.numberedTitle) },
+                wideInfo = { DetailInfo(s.plot, s.cast, null, s.genre, onOpenPerson) }) {
                 if (next != null) {
                     val verb = stringResource(if (next.begun) R.string.vod_resume else R.string.vod_watch_now)
                     val ep = next.episode
@@ -342,7 +360,7 @@ fun SeriesDetailScreen(
                 }
             }
         }
-        item(key = "info") {
+        if (compact) item(key = "info") {
             DetailInfo(
                 plot = s.plot,
                 cast = s.cast,
@@ -399,6 +417,125 @@ fun SeriesDetailScreen(
 
 // ---- Shared detail pieces ----------------------------------------------------------------------
 
+/** Wide-screen details keep the poster and episode chooser beside the player and synopsis. */
+@Composable
+private fun WideVodHeader(
+    title: String,
+    posterUrl: String?,
+    backdropUrl: String?,
+    meta: String,
+    previewUrl: String?,
+    previewMediaKey: String?,
+    sourceId: Long,
+    episodes: List<Episode>,
+    onEpisodePlay: ((Episode) -> Unit)?,
+    info: @Composable () -> Unit,
+    actions: @Composable RowScope.() -> Unit,
+) {
+    val context = LocalContext.current
+    val settings = remember { AppSettings.get(context) }
+    val previewEnabled by settings.vodPreviewEnabled.collectAsState()
+    var chosen by remember(title) { mutableStateOf<Episode?>(null) }
+    val playableUrl = chosen?.streamUrl ?: previewUrl
+    val playableKey = chosen?.let { "ep:${it.id}" } ?: previewMediaKey
+    val seasons = remember(episodes) { episodes.groupBy { it.season }.toSortedMap() }
+    Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        AsyncImage(
+            model = posterUrl,
+            contentDescription = title,
+            contentScale = ContentScale.Fit,
+            modifier = Modifier.width(180.dp).height(270.dp)
+                .clip(RoundedCornerShape(8.dp)).background(MaterialTheme.colorScheme.surfaceVariant),
+        )
+        if (episodes.isNotEmpty()) {
+            LazyColumn(Modifier.width(190.dp).height(360.dp)) {
+                seasons.forEach { (season, entries) ->
+                    item(key = "season-$season") {
+                        Text(stringResource(R.string.vod_season, season),
+                            modifier = Modifier.padding(8.dp), style = MaterialTheme.typography.titleMedium)
+                    }
+                    items(entries.sortedBy { it.episodeNumber }, key = { it.id }) { episode ->
+                        var focused by remember(episode.id) { mutableStateOf(false) }
+                        Text(
+                            stringResource(R.string.vod_episode, episode.episodeNumber),
+                            modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)
+                                .onFocusChanged { focused = it.isFocused }
+                                .clip(RoundedCornerShape(6.dp))
+                                .background(if (playableUrl == episode.streamUrl) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant)
+                                .then(if (focused) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(6.dp)) else Modifier)
+                                .clickable {
+                                    if (!previewEnabled || chosen?.id == episode.id) onEpisodePlay?.invoke(episode)
+                                    else chosen = episode
+                                }.padding(12.dp),
+                            maxLines = 1,
+                        )
+                    }
+                }
+            }
+        }
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.headlineSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            if (meta.isNotBlank()) Text(meta, style = MaterialTheme.typography.bodyMedium)
+            Spacer(Modifier.height(8.dp))
+            Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(8.dp)).background(Color.Black)) {
+                AsyncImage(model = backdropUrl ?: posterUrl, contentDescription = null,
+                    contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize())
+                if (previewEnabled && !playableUrl.isNullOrBlank()) {
+                    DetailVideoPreview(playableUrl, playableKey.orEmpty(), title, sourceId)
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp), content = actions)
+            info()
+        }
+    }
+}
+
+/** The preview owns its player only while this screen is visible and releases it on exit. */
+@androidx.annotation.OptIn(UnstableApi::class)
+@Composable
+private fun DetailVideoPreview(url: String, mediaKey: String, title: String, sourceId: Long) {
+    val context = LocalContext.current
+    val graph = remember { ServiceLocator.get(context) }
+    val scope = rememberCoroutineScope()
+    val owner = LocalLifecycleOwner.current
+    // A previous navigation destination may stay STARTED beneath the full-screen player.
+    // Keep a provider connection only while this destination is actually in front.
+    var visible by remember(owner) { mutableStateOf(owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) }
+    DisposableEffect(owner) {
+        val observer = LifecycleEventObserver { _, _ -> visible = owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) }
+        owner.lifecycle.addObserver(observer)
+        onDispose { owner.lifecycle.removeObserver(observer) }
+    }
+    if (!visible) return
+    val controller = remember { PlayerController(context, scope, graph.streamingHttpClient, null, subtitlesEnabled = false, preview = true) }
+    DisposableEffect(controller, owner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_PAUSE) controller.player.pause()
+        }
+        owner.lifecycle.addObserver(observer)
+        onDispose { owner.lifecycle.removeObserver(observer); controller.release() }
+    }
+    LaunchedEffect(controller, url) {
+        try {
+            val served = graph.mediaServers.stream(mediaKey, url)
+                ?: graph.addons.served(mediaKey, url)
+                ?: graph.catalogRepository.served(url)
+            val userAgent = graph.sourceRepository.byId(sourceId)?.userAgent ?: VOD_USER_AGENT
+            controller.player.volume = 0f
+            controller.play(PlayerController.Request(url = url, title = title, userAgent = userAgent,
+                sourceId = sourceId, isLive = false, served = served), debounce = false)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            // Leave the backdrop visible when the preview cannot be resolved.
+        }
+    }
+    AndroidView(modifier = Modifier.fillMaxSize(), factory = { ctx ->
+        PlayerView(ctx).apply { useController = false; player = controller.player }
+    }, update = { view -> if (view.player !== controller.player) view.player = controller.player })
+}
+
 /**
  * The hero header, Plex-style: the poster always shown as an elevated card on the left, with the
  * title, meta line and action buttons beside it, over a backdrop background that falls back to the
@@ -419,8 +556,18 @@ internal fun DetailBackdrop(
     meta: String,
     /** The picture is no poster, and is to be seen as a whole. */
     wholePoster: Boolean = false,
+    previewUrl: String? = null,
+    previewMediaKey: String? = null,
+    previewSourceId: Long = 0,
+    previewEpisodes: List<Episode> = emptyList(),
+    onPreviewEpisodePlay: ((Episode) -> Unit)? = null,
+    wideInfo: (@Composable () -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit,
 ) {
+    if (!isCompactWidth() && wideInfo != null) {
+        WideVodHeader(title, posterUrl, backdropUrl, meta, previewUrl, previewMediaKey, previewSourceId, previewEpisodes, onPreviewEpisodePlay, wideInfo, actions)
+        return
+    }
     Box(
         Modifier
             .fillMaxWidth()

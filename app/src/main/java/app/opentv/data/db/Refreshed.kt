@@ -36,6 +36,7 @@ internal fun Movie.replacing(stored: Movie): Movie = copy(
     tmdbId = tmdbId ?: stored.tmdbId,
     director = director ?: stored.director,
     imdbId = imdbId ?: stored.imdbId,
+    providerOrder = providerOrder ?: stored.providerOrder,
 )
 
 internal fun Series.replacing(stored: Series): Series = copy(
@@ -51,6 +52,7 @@ internal fun Series.replacing(stored: Series): Series = copy(
     genre = genre ?: stored.genre,
     tmdbId = tmdbId ?: stored.tmdbId,
     imdbId = imdbId ?: stored.imdbId,
+    providerOrder = providerOrder ?: stored.providerOrder,
 )
 
 internal fun Episode.replacing(stored: Episode): Episode = copy(

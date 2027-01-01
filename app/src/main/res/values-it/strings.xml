@@ -1487,4 +1487,17 @@
     <string name="guide_tap_again">Tocca di nuovo per guardare</string>
     <string name="settings_description_first_title">Mostra prima la descrizione</string>
     <string name="settings_description_first_subtitle">Quando tocchi un canale nella guida, o premi OK su di esso, vedi prima cosa va in onda e di cosa parla. Toccalo o premi OK di nuovo per guardarlo.</string>
+    <string name="settings_vod_category_sort_title">Ordine di film e serie</string>
+    <string name="settings_vod_category_sort_note">Ordina categorie e titoli secondo il fornitore o alfabeticamente.</string>
+    <string name="settings_vod_category_sort_provider">Ordine del fornitore</string>
+    <string name="settings_vod_category_sort_alphabetical">Ordine alfabetico</string>
+    <string name="settings_vod_preview_title">Anteprima di film e serie</string>
+    <string name="settings_vod_preview_subtitle">Riproduce una anteprima senza audio nella schermata dettagli. Usa una connessione del provider.</string>
+    <string name="settings_m3u_metadata_title">Dettagli del catalogo M3U</string>
+    <string name="settings_m3u_metadata_note">Richiedi facoltativamente copertine, valutazioni e descrizioni al fornitore della lista.</string>
+    <string name="settings_m3u_metadata_source">Richiedi dettagli al fornitore di questa lista</string>
+    <string name="settings_m3u_metadata_unavailable">Nella lista non è stato trovato un unico indirizzo compatibile del fornitore.</string>
+    <string name="settings_m3u_metadata_confirm_title">Consentire accesso al catalogo del fornitore?</string>
+    <string name="settings_m3u_metadata_confirm_body">Per %1$s, OpenTV invierà le credenziali della lista a %2$s per richiedere il catalogo. I reindirizzamenti non saranno seguiti. Consenti solo se consideri affidabile questo indirizzo.</string>
+    <string name="settings_m3u_metadata_enable">Consenti</string>
 </resources>

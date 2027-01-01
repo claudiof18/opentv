@@ -1507,4 +1507,17 @@
     <string name="guide_tap_again">Atinge din nou pentru a urmări</string>
     <string name="settings_description_first_title">Arată mai întâi descrierea</string>
     <string name="settings_description_first_subtitle">Când atingi un canal din ghid sau apeși OK pe el, vezi mai întâi ce rulează și despre ce este vorba. Atinge-l sau apasă OK din nou pentru a-l urmări.</string>
+    <string name="settings_vod_category_sort_title">Ordinea filmelor și serialelor</string>
+    <string name="settings_vod_category_sort_note">Sortează categoriile și titlurile după furnizor sau alfabetic.</string>
+    <string name="settings_vod_category_sort_provider">Ordinea furnizorului</string>
+    <string name="settings_vod_category_sort_alphabetical">Ordine alfabetică</string>
+    <string name="settings_vod_preview_title">Previzualizare filme și seriale</string>
+    <string name="settings_vod_preview_subtitle">Redă o previzualizare fără sunet în ecranul cu detalii. Folosește o conexiune a furnizorului.</string>
+    <string name="settings_m3u_metadata_title">Detalii catalog M3U</string>
+    <string name="settings_m3u_metadata_note">Obține opțional afișe, evaluări și descrieri de la furnizorul listei.</string>
+    <string name="settings_m3u_metadata_source">Solicită detalii de la furnizorul acestei liste</string>
+    <string name="settings_m3u_metadata_unavailable">Nu a fost găsită o adresă unică de furnizor compatibilă în listă.</string>
+    <string name="settings_m3u_metadata_confirm_title">Permiți accesul la catalogul furnizorului?</string>
+    <string name="settings_m3u_metadata_confirm_body">Pentru %1$s, OpenTV va trimite datele de autentificare ale listei la %2$s pentru a solicita catalogul. Redirecționările nu sunt urmate. Activează numai dacă ai încredere în adresă.</string>
+    <string name="settings_m3u_metadata_enable">Permite</string>
 </resources>

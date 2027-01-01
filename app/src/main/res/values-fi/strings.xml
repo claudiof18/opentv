@@ -1488,4 +1488,17 @@
     <string name="guide_tap_again">Katso napauttamalla uudelleen</string>
     <string name="settings_description_first_title">Näytä kuvaus ensin</string>
     <string name="settings_description_first_subtitle">Kun napautat kanavaa oppaassa tai painat sen kohdalla OK, näet ensin, mitä siinä on käynnissä ja mistä ohjelma kertoo. Kun napautat tai painat OK toisen kerran, kanava käynnistyy.</string>
+    <string name="settings_vod_category_sort_title">Elokuvien ja sarjojen järjestys</string>
+    <string name="settings_vod_category_sort_note">Järjestä luokat ja nimikkeet palveluntarjoajan mukaan tai aakkosittain.</string>
+    <string name="settings_vod_category_sort_provider">Palveluntarjoajan järjestys</string>
+    <string name="settings_vod_category_sort_alphabetical">Aakkosjärjestys</string>
+    <string name="settings_vod_preview_title">Elokuvien ja sarjojen esikatselu</string>
+    <string name="settings_vod_preview_subtitle">Toistaa äänettömän esikatselun tietosivulla. Käyttää palveluntarjoajan yhteyttä.</string>
+    <string name="settings_m3u_metadata_title">M3U-luettelon tiedot</string>
+    <string name="settings_m3u_metadata_note">Hae halutessasi julisteet, arviot ja kuvaukset listan tarjoajalta.</string>
+    <string name="settings_m3u_metadata_source">Hae tiedot tämän listan tarjoajalta</string>
+    <string name="settings_m3u_metadata_unavailable">Listalta ei löytynyt yhtä yhteensopivaa tarjoajan osoitetta.</string>
+    <string name="settings_m3u_metadata_confirm_title">Sallitaanko pääsy tarjoajan luetteloon?</string>
+    <string name="settings_m3u_metadata_confirm_body">Kohteelle %1$s OpenTV lähettää listan tunnukset osoitteeseen %2$s luetteloa varten. Uudelleenohjauksia ei seurata. Salli vain, jos luotat osoitteeseen.</string>
+    <string name="settings_m3u_metadata_enable">Salli</string>
 </resources>

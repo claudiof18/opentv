@@ -1468,4 +1468,17 @@
     <string name="guide_tap_again">Ketuk lagi untuk memutar</string>
     <string name="settings_description_first_title">Tampilkan deskripsi dahulu</string>
     <string name="settings_description_first_subtitle">Saat Anda mengetuk saluran di panduan, atau menekan OK, Anda melihat dahulu acara yang sedang tayang dan isinya. Ketuk atau tekan OK sekali lagi untuk memutarnya.</string>
+    <string name="settings_vod_category_sort_title">Urutan film dan serial</string>
+    <string name="settings_vod_category_sort_note">Urutkan kategori dan judul menurut penyedia atau alfabet.</string>
+    <string name="settings_vod_category_sort_provider">Urutan penyedia</string>
+    <string name="settings_vod_category_sort_alphabetical">Urutan alfabet</string>
+    <string name="settings_vod_preview_title">Pratinjau film dan serial</string>
+    <string name="settings_vod_preview_subtitle">Memutar pratinjau tanpa suara pada layar detail. Menggunakan satu koneksi penyedia.</string>
+    <string name="settings_m3u_metadata_title">Detail katalog M3U</string>
+    <string name="settings_m3u_metadata_note">Minta poster, nilai, dan deskripsi dari penyedia daftar secara opsional.</string>
+    <string name="settings_m3u_metadata_source">Minta detail dari penyedia daftar ini</string>
+    <string name="settings_m3u_metadata_unavailable">Tidak ditemukan satu alamat penyedia yang kompatibel dalam daftar ini.</string>
+    <string name="settings_m3u_metadata_confirm_title">Izinkan akses katalog penyedia?</string>
+    <string name="settings_m3u_metadata_confirm_body">Untuk %1$s, OpenTV akan mengirim kredensial daftar ke %2$s untuk meminta katalog. Pengalihan tidak akan diikuti. Izinkan hanya jika Anda mempercayai alamat tersebut.</string>
+    <string name="settings_m3u_metadata_enable">Izinkan</string>
 </resources>

@@ -1525,4 +1525,17 @@
     <string name="guide_tap_again">Dotknij ponownie, aby oglądać</string>
     <string name="settings_description_first_title">Najpierw pokazuj opis</string>
     <string name="settings_description_first_subtitle">Gdy dotkniesz kanału w przewodniku lub naciśniesz na nim OK, najpierw zobaczysz, co jest emitowane i o czym to jest. Dotknij go lub naciśnij OK jeszcze raz, aby oglądać.</string>
+    <string name="settings_vod_category_sort_title">Kolejność filmów i seriali</string>
+    <string name="settings_vod_category_sort_note">Sortuj kategorie i tytuły według dostawcy lub alfabetycznie.</string>
+    <string name="settings_vod_category_sort_provider">Kolejność dostawcy</string>
+    <string name="settings_vod_category_sort_alphabetical">Alfabetycznie</string>
+    <string name="settings_vod_preview_title">Podgląd filmów i seriali</string>
+    <string name="settings_vod_preview_subtitle">Odtwarza niemy podgląd na ekranie szczegółów. Używa połączenia z dostawcą.</string>
+    <string name="settings_m3u_metadata_title">Szczegóły katalogu M3U</string>
+    <string name="settings_m3u_metadata_note">Opcjonalnie pobierz plakaty, oceny i opisy od dostawcy listy.</string>
+    <string name="settings_m3u_metadata_source">Pobierz szczegóły od dostawcy tej listy</string>
+    <string name="settings_m3u_metadata_unavailable">Nie znaleziono jednego zgodnego adresu dostawcy na tej liście.</string>
+    <string name="settings_m3u_metadata_confirm_title">Zezwolić na dostęp do katalogu dostawcy?</string>
+    <string name="settings_m3u_metadata_confirm_body">Dla %1$s OpenTV wyśle dane logowania listy do %2$s, aby pobrać katalog. Przekierowania nie będą śledzone. Włącz tylko, jeśli ufasz temu adresowi.</string>
+    <string name="settings_m3u_metadata_enable">Zezwól</string>
 </resources>

@@ -1487,4 +1487,17 @@
     <string name="guide_tap_again">Trykk igjen for å spille av</string>
     <string name="settings_description_first_title">Vis beskrivelsen først</string>
     <string name="settings_description_first_subtitle">Når du trykker på en kanal i guiden, på skjermen eller med OK, ser du først hva som vises, og hva det handler om. Trykk en gang til for å spille av kanalen.</string>
+    <string name="settings_vod_category_sort_title">Rekkefølge for filmer og serier</string>
+    <string name="settings_vod_category_sort_note">Sorter kategorier og titler etter leverandør eller alfabetisk.</string>
+    <string name="settings_vod_category_sort_provider">Leverandørens rekkefølge</string>
+    <string name="settings_vod_category_sort_alphabetical">Alfabetisk</string>
+    <string name="settings_vod_preview_title">Forhåndsvisning av filmer og serier</string>
+    <string name="settings_vod_preview_subtitle">Spiller av en lydløs forhåndsvisning på detaljsiden. Bruker en tilkobling til leverandøren.</string>
+    <string name="settings_m3u_metadata_title">M3U-katalogdetaljer</string>
+    <string name="settings_m3u_metadata_note">Hent valgfrie plakater, vurderinger og beskrivelser fra listeleverandøren.</string>
+    <string name="settings_m3u_metadata_source">Hent detaljer fra denne listens leverandør</string>
+    <string name="settings_m3u_metadata_unavailable">Ingen entydig kompatibel leverandøradresse ble funnet i listen.</string>
+    <string name="settings_m3u_metadata_confirm_title">Tillat tilgang til leverandørens katalog?</string>
+    <string name="settings_m3u_metadata_confirm_body">For %1$s sender OpenTV listens påloggingsinformasjon til %2$s for å hente katalogen. Viderekoblinger følges ikke. Aktiver bare hvis du stoler på adressen.</string>
+    <string name="settings_m3u_metadata_enable">Tillat</string>
 </resources>

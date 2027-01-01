@@ -101,10 +101,10 @@ fun MoviesScreen(
     onOpenAddonTitle: (address: String, title: AddonTitle) -> Unit = { _, _ -> },
     viewModel: VodViewModel = viewModel(),
 ) {
+    val context = LocalContext.current
     val categories by viewModel.movieCategories.collectAsState()
     val resume by viewModel.continueWatchingMovies.collectAsState()
     val recommended by viewModel.recommendedMovies.collectAsState()
-    val recentlyAdded by viewModel.recentlyAddedMovies.collectAsState()
     val genreRows by viewModel.movieGenreRows.collectAsState()
     val categoryMovies by viewModel.movies.collectAsState()
     val vodLoading by viewModel.vodLoading.collectAsState()
@@ -112,11 +112,15 @@ fun MoviesScreen(
     val loadFailure by viewModel.movieLoadFailure.collectAsState()
     val known by viewModel.movieChoices.collectAsState()
     val choices = known ?: remember { VodChoices() }
+    val metadataConsent by remember { AppSettings.get(context) }.m3uMetadataSources.collectAsState()
+    val favouriteItems by viewModel.shortcutFavouriteMovies.collectAsState()
+    val recentItems by viewModel.shortcutRecentMovies.collectAsState()
+    val recentlyAdded = recentItems
 
     // Pull the movie library the first time this tab is opened, not at login; refresh the computed
     // home rows (recommended, by-genre) on open too — cheap, and covers a library already on disk.
     val scope = rememberCoroutineScope()
-    LaunchedEffect(viewModel, hasSources) {
+    LaunchedEffect(viewModel, hasSources, metadataConsent) {
         if (hasSources) launch { viewModel.ensureVodLoaded(StreamKind.MOVIE) }
         viewModel.lookAtAddons()
         viewModel.watchHomeFeeds(StreamKind.MOVIE)
@@ -125,6 +129,7 @@ fun MoviesScreen(
     // null = the curated home rows; a category id = that category's full grid.
     // Saveable so backing out of a title returns to the category grid, not the home rows.
     var browseCategory by rememberSaveable { mutableStateOf<String?>(null) }
+    var browseSpecial by rememberSaveable { mutableStateOf<VodSpecial?>(null) }
 
     LaunchedEffect(categories, browseCategory) {
         if (browseCategory != null && categories.isNotEmpty() && categories.none { it.browseKey() == browseCategory }) {
@@ -140,6 +145,11 @@ fun MoviesScreen(
     val pane: @Composable (Modifier) -> Unit = { modifier ->
         Box(modifier) {
             when {
+                browseSpecial != null -> {
+                    val items = if (browseSpecial == VodSpecial.FAVOURITES) favouriteItems else recentItems
+                    if (items.isEmpty()) EmptyVod(stringResource(browseSpecial!!.label), stringResource(R.string.addon_empty_list))
+                    else MovieCategoryGrid(items, viewModel, onOpenMovie)
+                }
                 browseCategory != null -> MovieCategoryGrid(categoryMovies, viewModel, onOpenMovie)
                 !hasContent -> when {
                     vodLoading || isSyncing || rowsLoading -> LoadingVod(stringResource(R.string.vod_loading_movies))
@@ -178,17 +188,21 @@ fun MoviesScreen(
         choices = choices,
         categories = categories,
         selectedCategory = browseCategory,
+        selectedSpecial = browseSpecial,
         isTelevision = isTelevision,
         onSelectAll = {
             browseCategory = null
+            browseSpecial = null
             viewModel.selectMovieCategory(null)
         },
         onSelectCategory = { category ->
+            browseSpecial = null
             browseCategory = category.browseKey()
             viewModel.selectVodSource(category.sourceId)
             viewModel.selectMovieCategory(category.id)
         },
-        onChoose = { id -> browseCategory = null; viewModel.selectVodSource(id) },
+        onSelectSpecial = { shortcut -> browseCategory = null; browseSpecial = shortcut; viewModel.selectMovieCategory(null) },
+        onChoose = { id -> browseCategory = null; browseSpecial = null; viewModel.selectVodSource(id) },
         onOpenSearch = onOpenSearch,
         resume = resume,
         onResume = onResume,
@@ -208,9 +222,11 @@ private fun VodPage(
     choices: VodChoices,
     categories: List<Category>,
     selectedCategory: String?,
+    selectedSpecial: VodSpecial?,
     isTelevision: Boolean,
     onSelectAll: () -> Unit,
     onSelectCategory: (Category) -> Unit,
+    onSelectSpecial: (VodSpecial) -> Unit,
     onChoose: (Long?) -> Unit,
     onOpenSearch: () -> Unit,
     resume: List<VodViewModel.ResumeItem>,
@@ -225,6 +241,10 @@ private fun VodPage(
     }
 
     val addon = choices.addon
+    // Built-in shortcuts belong to provider libraries, not to add-on lists.
+    LaunchedEffect(addon?.id, selectedSpecial) {
+        if (addon != null && selectedSpecial != null) onSelectAll()
+    }
     val shown = if (addon == null) content else { modifier ->
         AddonPane(
             addon = addon,
@@ -239,11 +259,13 @@ private fun VodPage(
     val all = stringResource(R.string.vod_all)
 
     if (prefersVodCategoryPicker(isTelevision)) {
-        VodCategoryPickerLayout(all, categories, selectedCategory, choices, onSelectAll, onSelectCategory, onChoose, shown)
+        VodCategoryPickerLayout(all, categories, selectedCategory, choices, onSelectAll, onSelectCategory, onChoose,
+            selectedSpecial, onSelectSpecial, shown)
         return@ComesBack
     }
     Row(Modifier.fillMaxSize()) {
-        VodCategoryRail(title, all, categories, selectedCategory, choices, onSelectAll, onSelectCategory, onChoose)
+        VodCategoryRail(title, all, categories, selectedCategory, choices, onSelectAll, onSelectCategory, onChoose,
+            selectedSpecial, onSelectSpecial)
         Column(Modifier.weight(1f).fillMaxHeight()) {
             // An add-on has a search of its own.
             if (addon == null) SearchAffordance(onOpenSearch)
@@ -267,9 +289,9 @@ fun SeriesScreen(
     onOpenAddonTitle: (address: String, title: AddonTitle) -> Unit = { _, _ -> },
     viewModel: VodViewModel = viewModel(),
 ) {
+    val context = LocalContext.current
     val categories by viewModel.seriesCategories.collectAsState()
     val resume by viewModel.continueWatchingEpisodes.collectAsState()
-    val recentlyAdded by viewModel.recentlyAddedSeries.collectAsState()
     val genreRows by viewModel.seriesGenreRows.collectAsState()
     val categorySeries by viewModel.series.collectAsState()
     val vodLoading by viewModel.vodLoading.collectAsState()
@@ -277,9 +299,14 @@ fun SeriesScreen(
     val loadFailure by viewModel.seriesLoadFailure.collectAsState()
     val known by viewModel.seriesChoices.collectAsState()
     val choices = known ?: remember { VodChoices() }
+    val metadataConsent by remember { AppSettings.get(context) }.m3uMetadataSources.collectAsState()
+    val favouriteItems by viewModel.shortcutFavouriteSeries.collectAsState()
+    val recentItems by viewModel.shortcutRecentSeries.collectAsState()
+    val recentlyAdded = recentItems
+    val sampleItems by viewModel.openSeriesSample.collectAsState()
 
     val scope = rememberCoroutineScope()
-    LaunchedEffect(viewModel, hasSources) {
+    LaunchedEffect(viewModel, hasSources, metadataConsent) {
         if (hasSources) launch { viewModel.ensureVodLoaded(StreamKind.SERIES) }
         viewModel.lookAtAddons()
         viewModel.watchHomeFeeds(StreamKind.SERIES)
@@ -287,6 +314,7 @@ fun SeriesScreen(
 
     // Saveable so backing out of a title returns to the category grid, not the home rows.
     var browseCategory by rememberSaveable { mutableStateOf<String?>(null) }
+    var browseSpecial by rememberSaveable { mutableStateOf<VodSpecial?>(null) }
 
     LaunchedEffect(categories, browseCategory) {
         if (browseCategory != null && categories.isNotEmpty() && categories.none { it.browseKey() == browseCategory }) {
@@ -294,12 +322,17 @@ fun SeriesScreen(
         }
     }
 
-    val hasContent = listOf(resume, recentlyAdded, genreRows).any { it.isNotEmpty() }
+    val hasContent = listOf(resume, recentlyAdded, genreRows, sampleItems).any { it.isNotEmpty() }
     val page = key(choices.provider) { rememberListStateAtStart() }
 
     val pane: @Composable (Modifier) -> Unit = { modifier ->
         Box(modifier) {
             when {
+                browseSpecial != null -> {
+                    val items = if (browseSpecial == VodSpecial.FAVOURITES) favouriteItems else recentItems
+                    if (items.isEmpty()) EmptyVod(stringResource(browseSpecial!!.label), stringResource(R.string.addon_empty_list))
+                    else SeriesCategoryGrid(items, onOpenSeries)
+                }
                 browseCategory != null -> SeriesCategoryGrid(categorySeries, onOpenSeries)
                 !hasContent -> when {
                     vodLoading || isSyncing || rowsLoading -> LoadingVod(stringResource(R.string.vod_loading_shows))
@@ -321,6 +354,9 @@ fun SeriesScreen(
                     if (recentlyAdded.isNotEmpty()) item(key = "recent") {
                         SeriesPosterRow(stringResource(R.string.vod_recently_added), recentlyAdded, onOpenSeries)
                     }
+                    if (resume.isEmpty() && recentlyAdded.isEmpty() && genreRows.isEmpty() && sampleItems.isNotEmpty()) {
+                        item(key = "all-sample") { SeriesPosterRow(stringResource(R.string.vod_all), sampleItems, onOpenSeries) }
+                    }
                     items(genreRows, key = { "g:${it.genre}" }) { group ->
                         SeriesPosterRow(group.genre, group.items, onOpenSeries)
                     }
@@ -335,17 +371,21 @@ fun SeriesScreen(
         choices = choices,
         categories = categories,
         selectedCategory = browseCategory,
+        selectedSpecial = browseSpecial,
         isTelevision = isTelevision,
         onSelectAll = {
             browseCategory = null
+            browseSpecial = null
             viewModel.selectSeriesCategory(null)
         },
         onSelectCategory = { category ->
+            browseSpecial = null
             browseCategory = category.browseKey()
             viewModel.selectVodSource(category.sourceId)
             viewModel.selectSeriesCategory(category.id)
         },
-        onChoose = { id -> browseCategory = null; viewModel.selectVodSource(id) },
+        onSelectSpecial = { shortcut -> browseCategory = null; browseSpecial = shortcut; viewModel.selectSeriesCategory(null) },
+        onChoose = { id -> browseCategory = null; browseSpecial = null; viewModel.selectVodSource(id) },
         onOpenSearch = onOpenSearch,
         resume = resume,
         onResume = onResume,
@@ -862,6 +902,8 @@ private fun VodCategoryRail(
     onSelectAll: () -> Unit,
     onSelectCategory: (Category) -> Unit,
     onChoose: (Long?) -> Unit,
+    selectedSpecial: VodSpecial?,
+    onSelectSpecial: (VodSpecial) -> Unit,
 ) {
     val entries = choices.entries(stringResource(R.string.channels_manager_all_sources))
     Column(
@@ -894,7 +936,14 @@ private fun VodCategoryRail(
                 item(key = "provider-divider") { Spacer(Modifier.height(10.dp)) }
             }
             item(key = "all") {
-                VodRailEntry(label = allLabel, selected = selectedCategory == null, onClick = onSelectAll)
+                VodRailEntry(label = allLabel, selected = selectedCategory == null && selectedSpecial == null, onClick = onSelectAll)
+            }
+            if (choices.addon == null) {
+                items(VodSpecial.entries, key = { "shortcut:$it" }) { shortcut ->
+                    VodRailEntry(label = stringResource(shortcut.label), selected = selectedSpecial == shortcut) {
+                        onSelectSpecial(shortcut)
+                    }
+                }
             }
             items(categories, key = { it.browseKey() }) { category ->
                 val label = categoryLabel(category, choices.providers, choices.provider)

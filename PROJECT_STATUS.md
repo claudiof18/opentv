@@ -30,4 +30,12 @@ Implementada a carga por seção: ao escolher TV ao vivo, o ViewModel de filmes/
 
 A leitura de capas Xtream foi ampliada para os campos comuns dos painéis (`cover`, `cover_big`, `cover_large`, `stream_icon`). Display & playback oferece ordem do provedor ou alfabética para categorias VOD.
 
-Na importação M3U, a ordem das categorias segue sua primeira aparição na lista. Com TMDB configurado, ao abrir uma série M3U a capa do resultado pode substituir a imagem de um episódio. As opções de ordenação ainda não mudam a ordem dos títulos dentro das categorias. A tela lateral com prévia solicitada pelo usuário não foi implementada. A suíte completa identificou tradução ausente das opções de ordenação em idiomas diferentes de português e inglês; a cobertura desses idiomas precisa ser concluída.
+## Investigação das categorias ausentes
+
+Uma comparação privada entre a lista M3U fornecida e o catálogo do mesmo provedor constatou que as categorias de serviços mostradas no vídeo não constam como grupos de séries na lista, mas estão disponíveis na API de catálogo compatível com Xtream. Uma consulta somente de categorias respondeu HTTP 200. Foi implementada integração opcional por origem confirmada, com IDs distintos para itens do painel e sem redirecionamento de credenciais; é necessário validar no aparelho. Não foi determinada a origem das notas mostradas pelo outro aplicativo.
+
+Na importação M3U, a ordem das categorias segue sua primeira aparição na lista. Os títulos recebem posição persistida no banco v21 e podem ser ordenados pelo provedor ou nome. Na tela larga, detalhes incluem capa, episódios e prévia silenciosa opcional. Uma rodada direcionada passou antes dos últimos ajustes; a suíte completa está sendo repetida. A validação visual e de reprodução no aparelho permanece pendente.
+
+Favoritos e adicionados recentemente têm atalhos próprios. Para não confundir atualização com inclusão, o atalho de séries recentes exclui fontes Xtream e M3U cujo histórico de datas não é confiável. No provedor analisado, a API de séries não forneceu data de inclusão. Após correções de foco, 67 testes direcionados passaram; a suíte completa do código final está em execução.
+
+A suíte completa `testGithubDebugUnitTest` terminou com 2.313 testes, nenhuma falha e quatro ignorados. A validação visual da nova tela, da reprodução e dos dados reais do provedor em um aparelho Android continua pendente.
