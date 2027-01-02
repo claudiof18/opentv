@@ -59,3 +59,17 @@ internal fun m3uPanel(source: Source, streams: List<String>): Source? {
     val (root, user, pass) = candidates.single()
     return source.copy(kind = SourceKind.XTREAM, url = root, username = user, password = pass)
 }
+
+/** Keep the old row in one category and add stable identities for every other occurrence. */
+internal fun <T> providerItemIdentities(
+    items: List<T>, id: (T) -> String, category: (T) -> String?, previous: Map<String, String?>,
+): List<String> {
+    val preferred = items.groupBy(id).mapValues { (key, copies) ->
+        val old = previous[key]
+        if (key in previous && copies.any { category(it) == old }) old else category(copies.first())
+    }
+    return items.map { item ->
+        val raw = id(item)
+        if (category(item) == preferred[raw]) raw else panelItemId(category(item), raw)
+    }
+}

@@ -1082,6 +1082,10 @@ interface ProgrammeDao {
 
 @Dao
 interface MovieDao {
+    /** Playlist rows only: panel rows already contain the provider metadata. */
+    @Query("SELECT * FROM movies WHERE sourceId = :sourceId AND streamId NOT LIKE 'panel:%'")
+    suspend fun playlistEntries(sourceId: Long): List<Movie>
+
     @Query("SELECT streamUrl FROM movies WHERE sourceId = :sourceId LIMIT 50")
     suspend fun sampleUrls(sourceId: Long): List<String>
 
@@ -1096,7 +1100,15 @@ interface MovieDao {
         """
         SELECT * FROM movies
         WHERE (:sourceId IS NULL OR sourceId = :sourceId)
-          AND (:categoryId IS NULL OR categoryId = :categoryId) AND $MOVIES_ON
+          AND (:categoryId IS NULL OR categoryId = :categoryId OR EXISTS (
+              SELECT 1 FROM categories chosen JOIN categories equivalent
+                ON equivalent.sourceId = chosen.sourceId AND equivalent.kind = chosen.kind
+                AND TRIM(equivalent.name) = TRIM(chosen.name) COLLATE NOCASE
+              WHERE chosen.sourceId = movies.sourceId AND chosen.kind = 'MOVIE'
+                AND chosen.id = :categoryId AND equivalent.id = movies.categoryId
+                AND ((chosen.id LIKE 'panel:%' AND equivalent.id NOT LIKE 'panel:%')
+                  OR (chosen.id NOT LIKE 'panel:%' AND equivalent.id LIKE 'panel:%'))
+          )) AND $MOVIES_ON
         ORDER BY addedMillis DESC, name
         """
     )
@@ -1313,7 +1325,15 @@ interface SeriesDao {
         """
         SELECT * FROM series
         WHERE (:sourceId IS NULL OR sourceId = :sourceId)
-          AND (:categoryId IS NULL OR categoryId = :categoryId) AND $SERIES_ON
+          AND (:categoryId IS NULL OR categoryId = :categoryId OR EXISTS (
+              SELECT 1 FROM categories chosen JOIN categories equivalent
+                ON equivalent.sourceId = chosen.sourceId AND equivalent.kind = chosen.kind
+                AND TRIM(equivalent.name) = TRIM(chosen.name) COLLATE NOCASE
+              WHERE chosen.sourceId = series.sourceId AND chosen.kind = 'SERIES'
+                AND chosen.id = :categoryId AND equivalent.id = series.categoryId
+                AND ((chosen.id LIKE 'panel:%' AND equivalent.id NOT LIKE 'panel:%')
+                  OR (chosen.id NOT LIKE 'panel:%' AND equivalent.id LIKE 'panel:%'))
+          )) AND $SERIES_ON
         ORDER BY addedMillis DESC, name
         """
     )
@@ -1525,6 +1545,12 @@ interface EpisodeDao {
 
     @Query("DELETE FROM episodes WHERE id IN (:ids)")
     suspend fun deleteByIds(ids: List<Long>)
+
+    /** Batch playlist shows into one transaction to avoid a disk commit per series. */
+    @Transaction
+    suspend fun storePlaylistBatch(sourceId: Long, shows: Map<String, List<Episode>>) {
+        for ((seriesId, episodes) in shows) store(sourceId, seriesId, episodes)
+    }
 
     /** Stores one show's episodes. See [MovieDao.store]. */
     @Transaction

@@ -112,7 +112,6 @@ fun MoviesScreen(
     val loadFailure by viewModel.movieLoadFailure.collectAsState()
     val known by viewModel.movieChoices.collectAsState()
     val choices = known ?: remember { VodChoices() }
-    val metadataConsent by remember { AppSettings.get(context) }.m3uMetadataSources.collectAsState()
     val favouriteItems by viewModel.shortcutFavouriteMovies.collectAsState()
     val recentItems by viewModel.shortcutRecentMovies.collectAsState()
     val recentlyAdded = recentItems
@@ -120,7 +119,7 @@ fun MoviesScreen(
     // Pull the movie library the first time this tab is opened, not at login; refresh the computed
     // home rows (recommended, by-genre) on open too — cheap, and covers a library already on disk.
     val scope = rememberCoroutineScope()
-    LaunchedEffect(viewModel, hasSources, metadataConsent) {
+    LaunchedEffect(viewModel, hasSources) {
         if (hasSources) launch { viewModel.ensureVodLoaded(StreamKind.MOVIE) }
         viewModel.lookAtAddons()
         viewModel.watchHomeFeeds(StreamKind.MOVIE)
@@ -299,14 +298,13 @@ fun SeriesScreen(
     val loadFailure by viewModel.seriesLoadFailure.collectAsState()
     val known by viewModel.seriesChoices.collectAsState()
     val choices = known ?: remember { VodChoices() }
-    val metadataConsent by remember { AppSettings.get(context) }.m3uMetadataSources.collectAsState()
     val favouriteItems by viewModel.shortcutFavouriteSeries.collectAsState()
     val recentItems by viewModel.shortcutRecentSeries.collectAsState()
     val recentlyAdded = recentItems
     val sampleItems by viewModel.openSeriesSample.collectAsState()
 
     val scope = rememberCoroutineScope()
-    LaunchedEffect(viewModel, hasSources, metadataConsent) {
+    LaunchedEffect(viewModel, hasSources) {
         if (hasSources) launch { viewModel.ensureVodLoaded(StreamKind.SERIES) }
         viewModel.lookAtAddons()
         viewModel.watchHomeFeeds(StreamKind.SERIES)

@@ -17,3 +17,5 @@
 - [x] Corrigir instruções do SDK, normalizar gradlew.bat, testar cópia repetida no site e simplificar seleção de foco.
 - [x] Carregar somente a seção VOD escolhida e reordenar o menu lateral.
 - [ ] Validar no aparelho o tempo de abertura de cada seção com a lista autorizada.
+
+- Validar no aparelho o catálogo automático, categorias sem duplicidade e a navegação por temporadas. Medir o tempo de carregamento com a lista real sem registrar dados privados.

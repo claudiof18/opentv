@@ -1213,3 +1213,10 @@ First public release.
 - Favourites, categories, search
 - In-app self-update for sideloaded installs
 - Single APK for Android TV, Fire TV, phones and tablets
+
+### Em desenvolvimento
+
+- Carregamento automático de catálogo compatível para listas M3U e união visual de categorias equivalentes.
+- Seleção de temporadas na tela larga de séries, sem segunda lista de episódios.
+- Menos gravações desnecessárias ao atualizar metadados de filmes.
+- Agrupa gravações de episódios durante a importação M3U e preserva títulos Xtream presentes em múltiplas categorias.

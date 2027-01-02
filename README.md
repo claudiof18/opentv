@@ -254,3 +254,5 @@ Abra **Configurações → Guia de TV** e selecione **Atualizar** ao lado do pro
 5. Confira TV ao vivo, Filmes e Séries com setas e Enter. Volte pela tecla Esc ou pelo botão Voltar do emulador. Atualize a fonte, confira se o número de itens permanece estável e abra uma série com várias temporadas. Em fonte real, confira som, imagem e retomada. Teste também após fechar e reabrir o aplicativo.
 
 O emulador precisa de virtualização e aceleração compatíveis. Consulte a [documentação de dispositivos virtuais](https://developer.android.com/studio/run/managing-avds) e as [instruções de instalação do APK](https://developer.android.com/studio/run/emulator-install-add-files).
+
+Listas M3U com dados de acesso compatíveis podem carregar automaticamente o catálogo de filmes e séries do provedor ao abrir a respectiva seção. O conteúdo depende dos dados que o provedor disponibiliza; uma lista M3U comum continua funcionando mesmo sem um catálogo compatível.

@@ -16,3 +16,5 @@ Amostra anonimizada de oito entradas. Os três primeiros itens são canais, incl
 4. **Distribuição.** Definir identidade, assinatura, canais de atualização e destino dos links antes de publicar uma versão independente.
 
 [Plano histórico](docs/ROADMAP.md) e [versão anterior](docs/ROADMAP%202.md) explicam a demanda. Backup e Multiview já existem no código. Reavaliar lacunas com testes antes de criar novas telas. Consulte também [relatos](docs/USER_COMPLAINTS.md).
+
+- Em validação: integração automática de catálogos compatíveis, navegação de séries por temporada e redução de trabalho redundante na atualização de filmes.

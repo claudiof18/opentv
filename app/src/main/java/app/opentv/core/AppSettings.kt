@@ -45,20 +45,6 @@ class AppSettings private constructor(context: Context) {
         _vodPreviewEnabled.value = enabled
     }
 
-    /** Explicit consent, per local playlist, to ask its own stream host for VOD metadata. */
-    private val _m3uMetadataSources = MutableStateFlow(prefs.getStringSet("m3u_metadata_sources", emptySet())!!.toSet())
-    val m3uMetadataSources: StateFlow<Set<String>> = _m3uMetadataSources.asStateFlow()
-
-    fun setM3uMetadataEnabled(sourceId: Long, origin: String, enabled: Boolean) {
-        val prefix = "$sourceId|"
-        val next = _m3uMetadataSources.value.filterNot { it.startsWith(prefix) }.toSet().let {
-            if (enabled) it + "$prefix$origin" else it
-        }
-        prefs.edit().putStringSet("m3u_metadata_sources", next).apply()
-        if (next != _m3uMetadataSources.value) setVodSyncedAtMillis(sourceId, 0L)
-        _m3uMetadataSources.value = next
-    }
-
     /** How the app chooses light vs dark. TV defaults to dark under [ThemeMode.SYSTEM]. */
     enum class ThemeMode { SYSTEM, DARK, LIGHT }
 
@@ -1589,7 +1575,7 @@ class AppSettings private constructor(context: Context) {
          * (an id on this install, a storage grant, a sync identity) or are re-derived on launch.
          */
         val DEVICE_ONLY_KEYS: Set<String> = setOf(
-            "m3u_metadata_sources", // Consent is tied to this device and a confirmed origin.
+            "m3u_metadata_sources", // Legacy per-device preference may contain provider origins.
             KEY_SYNC_DEVICE_ID, KEY_USB_TREE, KEY_USB_LABEL, KEY_LAST_CHANNEL, KEY_RESUME_NEXT,
             KEY_FAVOURITE_ORDER, KEY_FAVOURITES_DOUBLED, KEY_WITHOUT_LOGIN, KEY_EPG_SUGGESTION, KEY_UI_SCALE, KEY_OPTIMISE_CATS,
             // TV or phone is a fact about the device: a phone's backup must not turn a TV box into a phone.

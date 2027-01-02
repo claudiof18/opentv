@@ -39,3 +39,11 @@ Na importação M3U, a ordem das categorias segue sua primeira aparição na lis
 Favoritos e adicionados recentemente têm atalhos próprios. Para não confundir atualização com inclusão, o atalho de séries recentes exclui fontes Xtream e M3U cujo histórico de datas não é confiável. No provedor analisado, a API de séries não forneceu data de inclusão. Após correções de foco, 67 testes direcionados passaram; a suíte completa do código final está em execução.
 
 A suíte completa `testGithubDebugUnitTest` terminou com 2.313 testes, nenhuma falha e quatro ignorados. A validação visual da nova tela, da reprodução e dos dados reais do provedor em um aparelho Android continua pendente.
+
+## Integração automática e tela de séries (em validação)
+
+A consulta ao catálogo compatível de uma lista M3U passa a ocorrer automaticamente quando a seção de filmes ou séries é aberta, sem opção separada. O catálogo original permanece disponível se o serviço não for compatível ou falhar. As categorias do catálogo e da lista com o mesmo nome são apresentadas juntas. A tela larga de séries foi reorganizada em capa/temporadas, episódios da temporada e prévia/descrição; a lista inferior duplicada foi removida. A sincronização evita regravar filmes sem alterações. As mudanças ainda exigem validação automatizada e visual no aparelho.
+
+A importação de episódios M3U foi agrupada em transações menores para evitar uma gravação separada por série. Também foi ajustada a sincronização Xtream para manter títulos que aparecem em mais de uma categoria, preservando a identidade anterior em uma delas. O ganho real de tempo ainda não foi medido em dispositivo.
+
+A rodada direcionada das mudanças passou: 63 testes, sem falhas ou ignorados, cobrindo M3U, Xtream, categorias, temporadas e navegação. A suíte geral desta revisão não foi executada por solicitação do usuário. A aparência, a reprodução, o catálogo real e o tempo de carregamento ainda dependem de validação no aparelho.

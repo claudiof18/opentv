@@ -38,10 +38,10 @@ class M3uPanelIntegrationTest {
         app.deleteSharedPreferences("opentv_settings")
     }
 
-    @Test fun `consent adds panel category and episodes without replacing playlist records`() = runBlocking<Unit> {
+    @Test fun `automatically adds provider category and episodes without replacing playlist records`() = runBlocking<Unit> {
         val server = FakeHttpServer { req ->
             val body = when (req.query["action"]) {
-                "get_series_categories" -> """[{"category_id":"99","category_name":"New category"}]"""
+                "get_series_categories" -> """[{"category_id":"99","category_name":"Original"}]"""
                 "get_series" -> """[{"series_id":42,"name":"Panel show","category_id":"99","cover":"https://example.invalid/art.jpg","rating":"8.2"}]"""
                 "get_series_info" -> """{"info":{"plot":"Description"},"episodes":{"1":[{"id":"17","episode_num":1,"title":"Episode 1","container_extension":"mp4"}]}}"""
                 else -> "[]"
@@ -56,12 +56,6 @@ class M3uPanelIntegrationTest {
             graph.catalogRepository.storePlaylistCopy(source, M3uParser.parse(playlist, source.id).channels, 1)
             val original = graph.catalogRepository.allSeries(source.id).single()
             graph.database.series().setFavourite(original.id, true)
-            assertThat(graph.catalogRepository.enrichM3uMetadata(source, StreamKind.SERIES)).isFalse()
-            assertThat(server.requests).isEmpty()
-            val origin = graph.catalogRepository.m3uMetadataHost(source)!!
-            AppSettings.get(app).setVodSyncedAtMillis(source.id, StreamKind.SERIES, 1234L)
-            AppSettings.get(app).setM3uMetadataEnabled(source.id, origin, true)
-            assertThat(AppSettings.get(app).vodSyncedAtMillis(source.id, StreamKind.SERIES)).isEqualTo(0L)
             repeat(2) { assertThat(graph.catalogRepository.enrichM3uMetadata(source, StreamKind.SERIES)).isTrue() }
             val all = graph.catalogRepository.allSeries(source.id)
             assertThat(all.single { it.seriesId == original.seriesId }.id).isEqualTo(original.id)
@@ -69,7 +63,9 @@ class M3uPanelIntegrationTest {
             val extra = all.single { it.categoryId == "panel:99" }
             assertThat(graph.catalogRepository.seriesDetail(extra.id)?.plot).isEqualTo("Description")
             assertThat(extra.rating).isEqualTo(8.2)
-            assertThat(graph.catalogRepository.observeCategories(StreamKind.SERIES).first().map { it.name }).contains("New category")
+            assertThat(graph.catalogRepository.observeSeries("panel:99", source.id).first().map { it.id })
+                .containsAtLeast(original.id, extra.id)
+            assertThat(graph.catalogRepository.observeCategories(StreamKind.SERIES).first().map { it.name }).contains("Original")
             graph.catalogRepository.ensureEpisodes(source, extra.seriesId)
             assertThat(graph.catalogRepository.observeEpisodes(source.id, extra.seriesId).first()).hasSize(1)
             assertThat(graph.catalogRepository.observeEpisodes(source.id, original.seriesId).first()).hasSize(1)
@@ -93,8 +89,6 @@ class M3uPanelIntegrationTest {
             val graph = ServiceLocator.get(app)
             val draft = Source(name = "List", kind = SourceKind.M3U, url = "${server.url}/get.php?username=u&password=p")
             val source = draft.copy(id = graph.database.sources().insert(draft))
-            val origin = graph.catalogRepository.m3uMetadataHost(source)!!
-            AppSettings.get(app).setM3uMetadataEnabled(source.id, origin, true)
             assertThat(graph.catalogRepository.enrichM3uMetadata(source, StreamKind.SERIES)).isTrue()
             assertThat(graph.catalogRepository.enrichM3uMetadata(source, StreamKind.MOVIE)).isTrue()
 
@@ -164,8 +158,6 @@ class M3uPanelIntegrationTest {
             val oldShow = shows.byProviderId(source.id, "panel:42")!!
             val oldFilm = films.byStreamIds(source.id, listOf("panel:8")).single()
             val oldEpisode = episodes.observeForSeries(source.id, oldShow.seriesId).first().single()
-            val origin = graph.catalogRepository.m3uMetadataHost(source)!!
-            AppSettings.get(app).setM3uMetadataEnabled(source.id, origin, true)
             assertThat(graph.catalogRepository.enrichM3uMetadata(source, StreamKind.SERIES)).isTrue()
             assertThat(graph.catalogRepository.enrichM3uMetadata(source, StreamKind.MOVIE)).isTrue()
             val refreshedShow = shows.byProviderId(source.id, "panel:42")!!
@@ -183,6 +175,53 @@ class M3uPanelIntegrationTest {
         } finally { server.close() }
     }
 
+    @Test fun `xtream retains a show in multiple provider categories`() = runBlocking<Unit> {
+        val server = FakeHttpServer { req ->
+            val body = when (req.query["action"]) {
+                "get_series_categories" -> """[{"category_id":"one","category_name":"First"},{"category_id":"two","category_name":"Second"}]"""
+                "get_series" -> """[{"series_id":"42","name":"Show","category_id":"one"},{"series_id":"42","name":"Show","category_id":"two"}]"""
+                "get_series_info" -> """{"info":{"plot":"Description"},"episodes":{"1":[{"id":"17","episode_num":1,"title":"Episode","container_extension":"mp4"}]}}"""
+                else -> "[]"
+            }
+            FakeHttpServer.Response(200, body)
+        }
+        try {
+            val graph = ServiceLocator.get(app)
+            val draft = Source(name = "Panel", kind = SourceKind.XTREAM, url = server.url, username = "u", password = "p", syncMovies = false)
+            val source = draft.copy(id = graph.database.sources().insert(draft))
+            graph.catalogRepository.syncVod(source, 1)
+            val first = graph.catalogRepository.allSeries(source.id).single { it.categoryId == "one" }
+            val second = graph.catalogRepository.allSeries(source.id).single { it.categoryId == "two" }
+            assertThat(first.seriesId).isNotEqualTo(second.seriesId)
+            graph.database.series().setFavourite(first.id, true)
+            assertThat(graph.catalogRepository.seriesDetail(second.id)?.plot).isEqualTo("Description")
+            graph.catalogRepository.ensureEpisodes(source, first.seriesId)
+            graph.catalogRepository.ensureEpisodes(source, second.seriesId)
+            assertThat(graph.catalogRepository.observeEpisodes(source.id, first.seriesId).first()).hasSize(1)
+            assertThat(graph.catalogRepository.observeEpisodes(source.id, second.seriesId).first()).hasSize(1)
+            graph.catalogRepository.syncVod(source, 2)
+            assertThat(graph.catalogRepository.allSeries(source.id).single { it.categoryId == "one" }.favourite).isTrue()
+        } finally { server.close() }
+    }
+
+    @Test fun `playlist batch preserves episode identities on refresh`() = runBlocking<Unit> {
+        val graph = ServiceLocator.get(app)
+        val draft = Source(name = "List", kind = SourceKind.M3U, url = "/local/list.m3u")
+        val source = draft.copy(id = graph.database.sources().insert(draft))
+        val episodes = graph.database.episodes()
+        fun episode(show: String, number: String) = Episode(
+            sourceId = source.id, seriesId = show, episodeId = number, season = 1,
+            episodeNumber = 1, title = "Episode", plot = null, durationSeconds = null,
+            stillUrl = null, streamUrl = "https://example.invalid/$number.mp4",
+        )
+        val incoming = mapOf("show-a" to listOf(episode("show-a", "1")), "show-b" to listOf(episode("show-b", "2")))
+        episodes.storePlaylistBatch(source.id, incoming)
+        val before = episodes.observeForSeries(source.id, "show-a").first().single().id
+        episodes.storePlaylistBatch(source.id, incoming)
+        assertThat(episodes.observeForSeries(source.id, "show-a").first().single().id).isEqualTo(before)
+        assertThat(episodes.observeForSeries(source.id, "show-b").first()).hasSize(1)
+    }
+
     @Test fun `credentials never follow a panel redirect to another origin`() = runBlocking<Unit> {
         val destination = FakeHttpServer { FakeHttpServer.Response(200, "[]") }
         val server = FakeHttpServer { FakeHttpServer.Response(302, headers = mapOf("Location" to "${destination.url}/player_api.php")) }
@@ -190,8 +229,6 @@ class M3uPanelIntegrationTest {
             val graph = ServiceLocator.get(app)
             val draft = Source(name = "List", kind = SourceKind.M3U, url = "${server.url}/get.php?username=u&password=p")
             val source = draft.copy(id = graph.database.sources().insert(draft))
-            val origin = graph.catalogRepository.m3uMetadataHost(source)!!
-            AppSettings.get(app).setM3uMetadataEnabled(source.id, origin, true)
             assertThat(graph.catalogRepository.enrichM3uMetadata(source, StreamKind.SERIES)).isFalse()
             assertThat(server.requests).isNotEmpty()
             assertThat(destination.requests).isEmpty()

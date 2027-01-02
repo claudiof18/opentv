@@ -27,3 +27,5 @@ A classificação faz parte da leitura da playlist. SourceKind.hasVod continua i
 `OpenTvApp` não cria o ViewModel de VOD no primeiro desenho. A tela escolhida cria o carregamento correspondente (`MOVIE` ou `SERIES`) e os carimbos de sincronização são mantidos por tipo, evitando leitura de catálogos não selecionados. A ordem do rail é definida por `railTabs` em `MainScreen.kt`.
 
 O banco v21 acrescenta a posição do título no provedor. A consulta opcional ao painel M3U exige confirmação do esquema, host e porta e não segue redirecionamentos. A prévia VOD é silenciosa e desligada por padrão. Sua validação com provedor real e controle remoto permanece necessária.
+
+A partir desta alteração, listas M3U compatíveis consultam automaticamente o catálogo do próprio provedor, sem seguir redirecionamentos com credenciais. A apresentação reúne categorias equivalentes sem apagar os registros originais. A integração é carregada por seção, preservando a abertura sob demanda.

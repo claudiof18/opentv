@@ -1498,7 +1498,13 @@ class VodViewModel(app: Application) : AndroidViewModel(app) {
             choices?.addon?.let { return@combine listsOf(it, StreamKind.MOVIE, AddonKind.MOVIES) }
             val sourceId = choices?.provider
             val scoped = if (sourceId == null) raw else raw.filter { it.sourceId == sourceId }
-            val visible = scoped.filterNot { isVodCategoryHidden(it, hidden) }
+            val visible = deduplicateProviderCategories(scoped).filterNot { item ->
+                isVodCategoryHidden(item, hidden) || scoped.any { other ->
+                    other.sourceId == item.sourceId && categoryMatchName(other.name) == categoryMatchName(item.name) &&
+                        other.id.startsWith("panel:") != item.id.startsWith("panel:") &&
+                        isVodCategoryHidden(other, hidden)
+                }
+            }
             sortVodCategories(visible, order, sort)
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
@@ -1513,7 +1519,13 @@ class VodViewModel(app: Application) : AndroidViewModel(app) {
             choices?.addon?.let { return@combine listsOf(it, StreamKind.SERIES, AddonKind.SHOWS) }
             val sourceId = choices?.provider
             val scoped = if (sourceId == null) raw else raw.filter { it.sourceId == sourceId }
-            val visible = scoped.filterNot { isVodCategoryHidden(it, hidden) }
+            val visible = deduplicateProviderCategories(scoped).filterNot { item ->
+                isVodCategoryHidden(item, hidden) || scoped.any { other ->
+                    other.sourceId == item.sourceId && categoryMatchName(other.name) == categoryMatchName(item.name) &&
+                        other.id.startsWith("panel:") != item.id.startsWith("panel:") &&
+                        isVodCategoryHidden(other, hidden)
+                }
+            }
             sortVodCategories(visible, order, sort)
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
@@ -1711,7 +1723,6 @@ class VodViewModel(app: Application) : AndroidViewModel(app) {
 
     /** When each source was last asked in this run, so one that keeps failing is not asked at every visit. */
     private val vodAsked = mutableMapOf<StreamKind, MutableMap<Long, Long>>()
-    private var lastM3uMetadataSources = settings.m3uMetadataSources.value
     private val vodSync = Mutex()
 
     // Why the last load could not fetch movies / shows, per source, when it could not. A source
@@ -1754,15 +1765,6 @@ class VodViewModel(app: Application) : AndroidViewModel(app) {
     private suspend fun syncVodIfStale(kind: StreamKind, force: Boolean) {
         val now = System.currentTimeMillis()
 
-        val consent = settings.m3uMetadataSources.value
-        if (consent != lastM3uMetadataSources) {
-            val changedIds = (consent union lastM3uMetadataSources).filter {
-                (it in consent) != (it in lastM3uMetadataSources)
-            }.mapNotNull { it.substringBefore('|').toLongOrNull() }.toSet()
-            vodAsked.values.forEach { asked -> changedIds.forEach { asked.remove(it) } }
-            lastM3uMetadataSources = consent
-        }
-
         val sources = try {
             graph.sourceRepository.enabled()
         } catch (e: CancellationException) {
@@ -1785,7 +1787,7 @@ class VodViewModel(app: Application) : AndroidViewModel(app) {
                     StreamKind.MOVIE -> source.syncMovies && settings.moviesEnabled.value
                     StreamKind.SERIES -> source.syncSeries && settings.seriesEnabled.value
                     else -> false
-                } && settings.m3uMetadataSources.value.any { it.startsWith("${source.id}|") })
+                })
         }
         val asked = vodAsked.getOrPut(kind) { mutableMapOf() }
         val due = if (force) eligible else VodSyncPolicy.due(
@@ -1798,8 +1800,7 @@ class VodViewModel(app: Application) : AndroidViewModel(app) {
         StatusBus.during(getApplication<Application>().getString(label)) {
             for (source in due) {
                 if (source.kind == SourceKind.M3U) {
-                    // Optional metadata is fetched only for a specifically opted-in source. A
-                    // failure must not claim the existing M3U catalogue itself failed to load.
+                    // A compatible catalogue is fetched automatically; a failure leaves the M3U usable.
                     val enriched = graph.catalogRepository.enrichM3uMetadata(source, kind)
                     asked[source.id] = now
                     if (enriched) {
@@ -2454,3 +2455,16 @@ internal fun visibleVodFailure(
     sourceListFailure: VodFailure?,
 ): VodFailure? = sourceListFailure
     ?: if (selectedSource != null) failures[selectedSource] else failures.values.firstOrNull()
+
+/** Keep provider categories distinct while hiding a same-named playlist duplicate. */
+// SQLite NOCASE folds ASCII; match it here so the UI never hides a category the query cannot merge.
+private fun categoryMatchName(name: String): String = name.trim().map {
+    if (it in 'A'..'Z') it.lowercaseChar() else it
+}.joinToString("")
+
+internal fun deduplicateProviderCategories(categories: List<Category>): List<Category> {
+    val panelNames = categories.asSequence().filter { it.id.startsWith("panel:") }
+        .map { it.sourceId to categoryMatchName(it.name) }.toSet()
+    return categories.filter { it.id.startsWith("panel:") ||
+        (it.sourceId to categoryMatchName(it.name)) !in panelNames }
+}

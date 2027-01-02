@@ -44,7 +44,11 @@ class WideVodDetailsTest {
         val season2 = screen.activity.getString(R.string.vod_season, 2)
         val episode1 = screen.activity.getString(R.string.vod_episode, 1)
         val episode2 = screen.activity.getString(R.string.vod_episode, 2)
-        assertThat(screen.texts()).containsAtLeast(season1, season2, episode1, episode2, "Example synopsis")
+        assertThat(screen.texts()).containsAtLeast(season1, season2, episode1, "Example synopsis")
+        assertThat(screen.texts()).doesNotContain(episode2)
+        screen.press(season2)
+        assertThat(screen.texts()).contains(episode2)
+        assertThat(screen.texts()).doesNotContain(episode1)
         screen.press(episode2)
         assertThat(played).containsExactly(2L)
     }

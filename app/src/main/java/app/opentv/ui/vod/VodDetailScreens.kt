@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -68,6 +69,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -270,6 +272,7 @@ fun SeriesDetailScreen(
     var moreLike by remember(seriesId) { mutableStateOf<List<Series>>(emptyList()) }
     val playFocus = remember { FocusRequester() }
     val favFocus = remember { FocusRequester() }
+    val firstEpisodeFocus = remember { FocusRequester() }
 
     LaunchedEffect(seriesId) {
         val loaded = viewModel.seriesDetail(seriesId)
@@ -338,6 +341,26 @@ fun SeriesDetailScreen(
                 previewUrl = next?.episode?.streamUrl, previewMediaKey = next?.episode?.let { "ep:${it.id}" },
                 previewSourceId = s.sourceId, previewEpisodes = episodes,
                 onPreviewEpisodePlay = { ep -> onPlayEpisode("ep:${ep.id}", ep.streamUrl, ep.numberedTitle) },
+                wideEpisodeFocus = firstEpisodeFocus,
+                widePositions = positions,
+                wideSeasonDownload = { seasonToDownload = it },
+                wideEpisodeMark = { ep ->
+                    val key = "ep:${ep.id}"
+                    val position = positions[key]
+                    val watched = position?.isFinished == true
+                    EpisodeIconButton(
+                        if (watched) Icons.Filled.CheckCircle else Icons.Outlined.Circle,
+                        stringResource(if (watched) R.string.vod_mark_unwatched else R.string.vod_mark_watched),
+                    ) { watchScope.launch { watchGraph.toggleWatched(key, watchProfile, position) } }
+                },
+                wideEpisodeActions = { ep ->
+                    Row {
+                        EpisodeIconButton(Icons.AutoMirrored.Filled.OpenInNew, stringResource(R.string.guide_open_external)) {
+                            ExternalPlayer.playVod(watchContext, ep.streamUrl, ep.numberedTitle, VOD_USER_AGENT)
+                        }
+                        EpisodeDownloadButton(downloads["ep:${ep.id}"]?.status) { viewModel.downloadEpisode(ep, s) }
+                    }
+                },
                 wideInfo = { DetailInfo(s.plot, s.cast, null, s.genre, onOpenPerson) }) {
                 if (next != null) {
                     val verb = stringResource(if (next.begun) R.string.vod_resume else R.string.vod_watch_now)
@@ -346,7 +369,9 @@ fun SeriesDetailScreen(
                         icon = Icons.Filled.PlayArrow,
                         label = "$verb · S${ep.season}E${ep.episodeNumber}",
                         primary = true,
-                        modifier = Modifier.focusRequester(playFocus),
+                        modifier = Modifier.focusRequester(playFocus).then(
+                            if (!compact && episodes.isNotEmpty()) Modifier.focusProperties { down = firstEpisodeFocus } else Modifier
+                        ),
                     ) { onPlayEpisode("ep:${ep.id}", ep.streamUrl, ep.numberedTitle) }
                 }
                 DetailButton(
@@ -370,7 +395,7 @@ fun SeriesDetailScreen(
             )
         }
 
-        if (episodes.isEmpty()) {
+        if (compact && episodes.isEmpty()) {
             item(key = "eploading") {
                 Text(
                     stringResource(R.string.vod_loading_episodes),
@@ -378,7 +403,7 @@ fun SeriesDetailScreen(
                     modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp),
                 )
             }
-        } else {
+        } else if (compact) {
             seasons.forEach { (season, eps) ->
                 item(key = "season:$season") {
                     SeasonHeader(season, watchedOf(eps, positions, { "ep:${it.id}" }, { it.episodeNumber })) {
@@ -429,6 +454,11 @@ private fun WideVodHeader(
     sourceId: Long,
     episodes: List<Episode>,
     onEpisodePlay: ((Episode) -> Unit)?,
+    firstEpisodeFocus: FocusRequester?,
+    positions: Map<String, PlaybackPosition>,
+    seasonDownload: ((Int) -> Unit)?,
+    episodeMark: (@Composable (Episode) -> Unit)?,
+    episodeActions: (@Composable (Episode) -> Unit)?,
     info: @Composable () -> Unit,
     actions: @Composable RowScope.() -> Unit,
 ) {
@@ -439,37 +469,71 @@ private fun WideVodHeader(
     val playableUrl = chosen?.streamUrl ?: previewUrl
     val playableKey = chosen?.let { "ep:${it.id}" } ?: previewMediaKey
     val seasons = remember(episodes) { episodes.groupBy { it.season }.toSortedMap() }
+    var selectedSeason by remember(title) { mutableStateOf<Int?>(null) }
+    val activeSeason = selectedSeason?.takeIf { it in seasons } ?: seasons.keys.firstOrNull()
     Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        AsyncImage(
-            model = posterUrl,
-            contentDescription = title,
-            contentScale = ContentScale.Fit,
-            modifier = Modifier.width(180.dp).height(270.dp)
-                .clip(RoundedCornerShape(8.dp)).background(MaterialTheme.colorScheme.surfaceVariant),
-        )
+        Column(Modifier.width(180.dp)) {
+            AsyncImage(
+                model = posterUrl, contentDescription = title, contentScale = ContentScale.Fit,
+                modifier = Modifier.fillMaxWidth().height(270.dp)
+                    .clip(RoundedCornerShape(8.dp)).background(MaterialTheme.colorScheme.surfaceVariant),
+            )
+            if (seasons.isNotEmpty()) {
+                Spacer(Modifier.height(8.dp))
+                LazyColumn(Modifier.fillMaxWidth().heightIn(max = 160.dp)) {
+                    seasons.forEach { (season, entries) ->
+                        item(key = "season-$season") {
+                            var focused by remember { mutableStateOf(false) }
+                            val (seen, total) = watchedOf(entries, positions, { "ep:${it.id}" }, { it.episodeNumber })
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)
+                                    .onFocusChanged { focused = it.isFocused }
+                                    .clip(RoundedCornerShape(6.dp))
+                                    .background(if (season == activeSeason) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant)
+                                    .then(if (focused) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(6.dp)) else Modifier)
+                                    .clickable { selectedSeason = season; chosen = seasons[season]?.minByOrNull { it.episodeNumber } }.padding(12.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(stringResource(R.string.vod_season, season), style = MaterialTheme.typography.titleMedium)
+                                if (seen > 0) WatchedMark(Modifier.padding(start = 4.dp), "$seen/$total".takeIf { seen < total })
+                            }
+                        }
+                    }
+                }
+                if (activeSeason != null && seasonDownload != null) {
+                    SeasonDownloadButton { seasonDownload(activeSeason) }
+                }
+            }
+        }
         if (episodes.isNotEmpty()) {
+            val orderedEpisodes = activeSeason?.let { seasons[it] }.orEmpty().sortedBy { it.episodeNumber }
             LazyColumn(Modifier.width(190.dp).height(360.dp)) {
-                seasons.forEach { (season, entries) ->
-                    item(key = "season-$season") {
-                        Text(stringResource(R.string.vod_season, season),
-                            modifier = Modifier.padding(8.dp), style = MaterialTheme.typography.titleMedium)
+                items(orderedEpisodes, key = { it.id }) { episode ->
+                    var focused by remember(episode.id) { mutableStateOf(false) }
+                    val watched = positions["ep:${episode.id}"]?.isFinished == true
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                    Row(
+                        modifier = Modifier.weight(1f).padding(vertical = 2.dp)
+                            .then(if (firstEpisodeFocus != null && episode.id == orderedEpisodes.firstOrNull()?.id) Modifier.focusRequester(firstEpisodeFocus) else Modifier)
+                            .onFocusChanged { focused = it.isFocused }
+                            .clip(RoundedCornerShape(6.dp))
+                            .background(if (playableUrl == episode.streamUrl) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant)
+                            .then(if (focused) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(6.dp)) else Modifier)
+                            .clickable {
+                                if (!previewEnabled || chosen?.id == episode.id) onEpisodePlay?.invoke(episode)
+                                else chosen = episode
+                            }.padding(12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            Text(stringResource(R.string.vod_episode, episode.episodeNumber), maxLines = 1)
+                            if (episode.title.isNotBlank()) Text(episode.title, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                        if (watched) WatchedWord(MaterialTheme.colorScheme.primary)
                     }
-                    items(entries.sortedBy { it.episodeNumber }, key = { it.id }) { episode ->
-                        var focused by remember(episode.id) { mutableStateOf(false) }
-                        Text(
-                            stringResource(R.string.vod_episode, episode.episodeNumber),
-                            modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)
-                                .onFocusChanged { focused = it.isFocused }
-                                .clip(RoundedCornerShape(6.dp))
-                                .background(if (playableUrl == episode.streamUrl) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant)
-                                .then(if (focused) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(6.dp)) else Modifier)
-                                .clickable {
-                                    if (!previewEnabled || chosen?.id == episode.id) onEpisodePlay?.invoke(episode)
-                                    else chosen = episode
-                                }.padding(12.dp),
-                            maxLines = 1,
-                        )
+                    episodeMark?.invoke(episode)
                     }
+                    episodeActions?.invoke(episode)
                 }
             }
         }
@@ -561,11 +625,16 @@ internal fun DetailBackdrop(
     previewSourceId: Long = 0,
     previewEpisodes: List<Episode> = emptyList(),
     onPreviewEpisodePlay: ((Episode) -> Unit)? = null,
+    wideEpisodeFocus: FocusRequester? = null,
+    widePositions: Map<String, PlaybackPosition> = emptyMap(),
+    wideSeasonDownload: ((Int) -> Unit)? = null,
+    wideEpisodeMark: (@Composable (Episode) -> Unit)? = null,
+    wideEpisodeActions: (@Composable (Episode) -> Unit)? = null,
     wideInfo: (@Composable () -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit,
 ) {
     if (!isCompactWidth() && wideInfo != null) {
-        WideVodHeader(title, posterUrl, backdropUrl, meta, previewUrl, previewMediaKey, previewSourceId, previewEpisodes, onPreviewEpisodePlay, wideInfo, actions)
+        WideVodHeader(title, posterUrl, backdropUrl, meta, previewUrl, previewMediaKey, previewSourceId, previewEpisodes, onPreviewEpisodePlay, wideEpisodeFocus, widePositions, wideSeasonDownload, wideEpisodeMark, wideEpisodeActions, wideInfo, actions)
         return
     }
     Box(

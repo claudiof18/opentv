@@ -357,10 +357,6 @@ fun AppSettingsScreen(
 
         Spacer(Modifier.height(16.dp))
 
-        M3uMetadataSection(settings)
-
-        Spacer(Modifier.height(16.dp))
-
         SettingsSection(stringResource(R.string.settings_section_language)) {
             Box(Modifier.fillMaxWidth().widthIn(max = 720.dp)) {
                 OutlinedButton(
@@ -619,52 +615,7 @@ fun AppSettingsScreen(
     }
 }
 
-@Composable
-private fun M3uMetadataSection(settings: AppSettings) {
-    val context = LocalContext.current
-    val graph = remember { ServiceLocator.get(context) }
-    val sources by graph.sourceRepository.observeAll().collectAsState(initial = emptyList())
-    val consent by settings.m3uMetadataSources.collectAsState()
-    val scope = rememberCoroutineScope()
-    var pending by remember { mutableStateOf<Pair<Source, String>?>(null) }
-    val unavailable = stringResource(R.string.settings_m3u_metadata_unavailable)
-    pending?.let { (source, origin) ->
-        AlertDialog(
-            onDismissRequest = { pending = null },
-            title = { Text(stringResource(R.string.settings_m3u_metadata_confirm_title)) },
-            text = { Text(stringResource(R.string.settings_m3u_metadata_confirm_body, source.name, origin)) },
-            confirmButton = { TextButton(onClick = {
-                settings.setM3uMetadataEnabled(source.id, origin, true)
-                pending = null
-            }) { Text(stringResource(R.string.settings_m3u_metadata_enable)) } },
-            dismissButton = { TextButton(onClick = { pending = null }) { Text(stringResource(R.string.common_cancel)) } },
-        )
-    }
-    val playlists = sources.filter { it.kind == SourceKind.M3U }
-    if (playlists.isNotEmpty()) {
-        SettingsSection(stringResource(R.string.settings_m3u_metadata_title)) {
-            Text(stringResource(R.string.settings_m3u_metadata_note), style = MaterialTheme.typography.bodyMedium)
-            playlists.forEach { source ->
-                val checked = consent.any { it.startsWith("${source.id}|") }
-                ToggleRow(
-                    title = source.name,
-                    subtitle = stringResource(R.string.settings_m3u_metadata_source),
-                    checked = checked,
-                    onToggle = { enabled ->
-                        if (!enabled) settings.setM3uMetadataEnabled(source.id, "", false)
-                        else scope.launch {
-                            val origin = graph.catalogRepository.m3uMetadataHost(source)
-                            if (origin == null) Toast.makeText(context, unavailable, Toast.LENGTH_LONG).show()
-                            else pending = source to origin
-                        }
-                    },
-                )
-            }
-        }
-    }
-}
 
-/** What happens at an intro or recap, and whether to ask an online database where they are. */
 @Composable
 private fun SkipSection(settings: AppSettings) {
     val context = LocalContext.current

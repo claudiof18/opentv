@@ -263,16 +263,16 @@ class GoingOnTest {
         app.waitFor("the page") { shows("Season 1") }
         app.reach("Slack Water", KEYCODE_DPAD_DOWN)
         app.waitFor("the mark") { watched().isNotEmpty() }
-        assertThat(watched()).containsExactly("S1E1 | Fog | Watched")
-        assertThat(app.words).contains("1/2")
+        assertThat(watched()).containsExactly("Episode 1 | Fog | Watched")
+        assertThat(app.words.any { "1/2" in it }).isTrue()
 
         app.press(KEYCODE_DPAD_RIGHT)
         assertThat(app.focused).isEqualTo("Mark as watched")
         app.press(KEYCODE_DPAD_CENTER)
         app.waitFor("the tick") { app.focused == "Mark as not watched" }
-        assertThat(watched()).containsExactly("S1E1 | Fog | Watched", "S1E2 | Slack Water | Watched").inOrder()
+        assertThat(watched()).containsExactly("Episode 1 | Fog | Watched", "Episode 2 | Slack Water | Watched").inOrder()
         // The season has the word now, and no number.
-        assertThat(app.words).contains("Watched")
+        assertThat(app.words.any { "Watched" in it }).isTrue()
         assertThat(app.words).doesNotContain("2/2")
     }
 
@@ -449,7 +449,7 @@ class GoingOnTest {
     private fun cards() = app.words.filter { " | S1E" in it || " | S2E" in it }
 
     /** The episodes on the page that are said to have been watched. */
-    private fun watched() = app.words.filter { it.startsWith("S") && "| Watched" in it }
+    private fun watched() = app.words.filter { it.startsWith("Episode ") && "| Watched" in it }
 
     /** Leaves [name] a little before its end, some time ago. */
     private fun begun(name: String) = runBlocking {
